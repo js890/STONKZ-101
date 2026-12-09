@@ -7,6 +7,7 @@ import {
   Calculator,
   ChevronRight,
   CircleHelp,
+  Cpu,
   FileText,
   Landmark,
   Mail,
@@ -17,7 +18,7 @@ import {
 import { useState } from "react";
 import { cheatSheet, story } from "@/game/story";
 
-export type AppId = "bank" | "calculator" | "sheet" | "corddis" | "exchange" | "letter";
+export type AppId = "bank" | "calculator" | "sheet" | "corddis" | "exchange" | "task-manager";
 
 export const windowTitles: Record<AppId, string> = {
   bank: "BankyBank — Everyday account",
@@ -25,7 +26,7 @@ export const windowTitles: Record<AppId, string> = {
   sheet: "Formula_Cheat_Sheet.txt",
   corddis: "Corddis",
   exchange: "StonkExchange",
-  letter: "A file called READ_ME_FIRST.txt",
+  "task-manager": "Task Manager",
 };
 
 const money = new Intl.NumberFormat("en-US", {
@@ -65,13 +66,13 @@ export function AppWindow({
         </div>
       </header>
       <div className="window-body"><AppContent id={id} /></div>
-      <footer className="window-status"><span>VALE OS APPLICATION</span><MoreHorizontal size={15} /></footer>
+      <footer className="window-status"><span>OSN&apos;T APPLICATION</span><MoreHorizontal size={15} /></footer>
     </section>
   );
 }
 
 function AppGlyph({ id }: { id: AppId }) {
-  const Icon = id === "bank" ? Landmark : id === "calculator" ? Calculator : id === "sheet" || id === "letter" ? FileText : id === "corddis" ? Mail : Activity;
+  const Icon = id === "bank" ? Landmark : id === "calculator" ? Calculator : id === "sheet" ? FileText : id === "corddis" ? Mail : id === "task-manager" ? Cpu : Activity;
   return <Icon size={14} />;
 }
 
@@ -86,7 +87,7 @@ function AppContent({ id }: { id: AppId }) {
         <div className="balance-card">
           <span>AVAILABLE BALANCE</span>
           <strong>{money.format(story.transaction.amount)}</strong>
-          <span>USD · Spend responsibly, or at least convincingly.</span>
+          <span>USD · Spend responsibly - or at least convincingly.</span>
         </div>
         <div className="transactions-heading"><strong>Recent activity</strong><span>JUST NOW</span></div>
         <div className="transaction-row">
@@ -94,7 +95,7 @@ function AppContent({ id }: { id: AppId }) {
           <span className="transaction-info"><strong>{story.transaction.description}</strong><span>{story.transaction.date} · REF {story.transaction.reference}</span></span>
           <strong className="transaction-amount">+{money.format(story.transaction.amount)}</strong>
         </div>
-        <div className="bank-footnote"><CircleHelp size={14} /> If you weren&apos;t expecting this, you may want to sit down.</div>
+        <div className="bank-footnote"><CircleHelp size={14} /> Unexpected? You may want to sit down.</div>
       </div>
     );
   }
@@ -110,7 +111,7 @@ function AppContent({ id }: { id: AppId }) {
             <strong>{item.formula}</strong><code>{item.expression}</code><p>{item.explanation}</p>
           </div>
         ))}
-        <p className="sheet-warning">These formulas are tools, not financial advice. Your professor would like this sentence included.</p>
+        <p className="sheet-warning">These formulas are tools - not financial advice. Your professor requested that sentence.</p>
       </div>
     );
   }
@@ -133,21 +134,32 @@ function AppContent({ id }: { id: AppId }) {
       <div className="exchange-app">
         <div className="exchange-top"><span className="app-eyebrow">MARKET SIMULATOR</span><span className="market-closed">● SIMULATION PAUSED</span></div>
         <h2>The market can wait.</h2>
-        <p>No real-money trading here. When the market opens, all prices and outcomes are fictional. Your actual money is safer on this side of the screen.</p>
+        <p>No real-money trading here. The market runs on fictional prices and outcomes. Your actual money is safer on this side of the screen.</p>
         <div className="exchange-empty"><Activity size={20} /><span>MARKET DATA NOT AVAILABLE</span><small>Try again after the opening story.</small></div>
       </div>
     );
   }
 
-  return (
-    <div className="letter-app">
-      <div className="letter-toolbar"><span>TEXT DOCUMENT</span><span>1 KB</span></div>
-      <p className="letter-to">To whoever is still using my computer,</p>
-      <p>If you are reading this, I am presumably dead, or you have finally learned how to open a text file. Either way, congratulations.</p>
-      <p>There is something important I meant to tell you about the money. I have left a note with the solicitor. Start with the bank statement, not with anyone who says the word “guaranteed.”</p>
-      <p className="letter-signoff">— Uncle R.</p>
-    </div>
-  );
+  if (id === "task-manager") {
+    return (
+      <div className="exchange-app">
+        <div className="exchange-top">
+          <span className="app-eyebrow">SYSTEM UTILITY</span>
+          <span className="market-closed">● PREVIEW</span>
+        </div>
+        <h2>Task Manager</h2>
+        <p>Replay controls are planned for a future update. For now this utility is still getting its processes in order.</p>
+        <div className="exchange-empty">
+          <Cpu size={20} />
+          <span>TASK MANAGER OFFLINE</span>
+          <small>No processes to inspect yet.</small>
+        </div>
+      </div>
+    );
+  }
+
+  const exhaustive: never = id;
+  return exhaustive;
 }
 
 function CalculatorApp() {

@@ -1,14 +1,14 @@
 export const story = {
   intro: [
     "This is the computer of a first-year Finance student.",
-    "The student is bright, ambitious, and currently has seventeen unread lecture slides open in another tab.",
-    "Their name and gender are none of your business. Their browser history is, frankly, between them and the university IT department.",
-    "Today was supposed to be about catching up on coursework. The desktop has other plans.",
+    "Bright. Ambitious. Seventeen unread lecture slides in another tab.",
+    "Their name and gender aren't our business. Browser history? That stays between them and the university IT department.",
+    "Today was for coursework: the desktop has other plans.",
   ],
   inheritance: [
     "One million dollars.",
-    "I have just inherited one million dollars from an uncle I met twice. Both times, he asked me to fix his printer.",
-    "I should probably make a sensible plan. Or at least close the food delivery tab before money changes my personality.",
+    "I have just inherited one million dollars from an uncle I met twice. Both times: he asked me to fix his printer.",
+    "I should make a sensible plan. Or close the food delivery tab first - before money changes my personality.",
   ],
   transaction: {
     date: "TODAY · 09:41 AM",
@@ -22,7 +22,7 @@ export const cheatSheet = [
   {
     formula: "Expected value",
     expression: "EV = Σ (outcome × probability)",
-    explanation: "The probability-weighted average outcome. Useful for comparing choices, not predicting one result.",
+    explanation: "The probability-weighted average outcome. Compare choices - don't use it to predict one result.",
   },
   {
     formula: "Simple interest",
@@ -32,7 +32,7 @@ export const cheatSheet = [
   {
     formula: "Compound interest",
     expression: "A = P(1 + r)ⁿ",
-    explanation: "Returns can earn returns too. Time helps; fees and inflation still exist.",
+    explanation: "Returns earn returns too. Time helps - fees and inflation still exist.",
   },
   {
     formula: "Real return (approx.)",

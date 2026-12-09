@@ -6,8 +6,8 @@ import {
   Bell,
   Calculator,
   ChevronRight,
+  Cpu,
   FileText,
-  Folder,
   Landmark,
   Mail,
   Monitor,
@@ -15,9 +15,15 @@ import {
   Signal,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
 import { AppWindow, type AppId, windowTitles } from "@/components/Applications";
+import {
+  initialGameProgression,
+  progressionReducer,
+} from "@/game/progression";
 import { story } from "@/game/story";
+import favicon from "@/app/Favicon.jpeg";
 
 type WindowState = {
   id: AppId;
@@ -30,14 +36,16 @@ const apps: { id: AppId; label: string; icon: typeof Landmark; color: string }[]
   { id: "calculator", label: "Calculator.exe", icon: Calculator, color: "orange" },
   { id: "corddis", label: "Corddis", icon: Mail, color: "blue" },
   { id: "exchange", label: "StonkExchange", icon: Activity, color: "pink" },
+  { id: "task-manager", label: "Task Manager", icon: Cpu, color: "blue" },
 ];
 
 export function Desktop() {
-  const [stage, setStage] = useState<"boot" | "intro" | "desktop">("boot");
-  const [introLine, setIntroLine] = useState(0);
+  const [progression, dispatchProgression] = useReducer(
+    progressionReducer,
+    initialGameProgression,
+  );
   const [windows, setWindows] = useState<WindowState[]>([]);
   const [notificationOpen, setNotificationOpen] = useState(true);
-  const [storyLine, setStoryLine] = useState<number | null>(null);
   const [clock, setClock] = useState("");
   const [dateLabel, setDateLabel] = useState("");
 
@@ -70,7 +78,7 @@ export function Desktop() {
     [windows],
   );
 
-  function launch(id: AppId) {
+  const launch = useCallback((id: AppId) => {
     setWindows((current) => {
       const topOrder = current.reduce((top, item) => Math.max(top, item.order), 0);
       const existing = current.find((item) => item.id === id);
@@ -82,7 +90,13 @@ export function Desktop() {
       return [...current, { id, minimized: false, order: topOrder + 1 }];
     });
     setNotificationOpen(false);
-  }
+  }, []);
+
+  useEffect(() => {
+    if (progression.stage === "desktop" && progression.inheritanceStatus === "active") {
+      launch("bank");
+    }
+  }, [launch, progression.inheritanceStatus, progression.stage]);
 
   function focus(id: AppId) {
     setWindows((current) => {
@@ -102,35 +116,29 @@ export function Desktop() {
   }
 
   function openInheritance() {
-    launch("bank");
-    setStoryLine(0);
+    dispatchProgression({ type: "OPEN_INHERITANCE" });
   }
 
-  if (stage === "boot") {
+  if (progression.stage === "boot") {
     return (
       <main className="boot-screen">
         <div className="boot-terminal" aria-label="Stonkz 101 startup screen">
           <div className="boot-topline">
-            <span>VALE SYSTEMS</span>
-            <span>PERSONAL COMPUTING · EST. PROBABLY</span>
+            <span>OSN&apos;T SYSTEMS</span>
+            <span>PERSONAL COMPUTING · BUILD 01</span>
           </div>
           <div className="boot-logo">
-            <span className="logo-mark" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-              <span />
-            </span>
+            <Image className="boot-brand-image" src={favicon} alt="" priority />
             <p className="eyebrow">A FINANCIAL LITERACY ADVENTURE</p>
             <h1>STONKZ <span>101</span></h1>
             <p className="boot-subtitle">A Million-Dollar Education</p>
           </div>
-          <button className="start-button" onClick={() => setStage("intro")}>
+          <button className="start-button" onClick={() => dispatchProgression({ type: "START" })}>
             START SYSTEM <ChevronRight size={17} strokeWidth={2.5} />
           </button>
           <div className="boot-bottomline">
             <span>VERSION 1.0.0 · BUILD: QUESTIONABLE</span>
-            <span>PRESSING START ACCEPTS NO TERMS</span>
+            <span>NO TERMS. NO REFUNDS.</span>
           </div>
         </div>
         <p className="boot-caption"><span className="cursor-block" /> A suspiciously normal day begins...</p>
@@ -138,33 +146,38 @@ export function Desktop() {
     );
   }
 
-  if (stage === "intro") {
-    const lastLine = introLine === story.intro.length - 1;
+  if (progression.stage === "intro") {
+    const lastLine = progression.introLine === story.intro.length - 1;
     return (
       <main className="intro-screen">
         <div className="intro-window">
           <div className="window-titlebar intro-titlebar">
-            <span><Monitor size={14} /> SYSTEM INTRODUCTION</span>
+            <span><Monitor size={14} /> OSN&apos;T SYSTEM INTRODUCTION</span>
             <span className="titlebar-status">READ ONLY</span>
           </div>
           <div className="intro-content">
-            <div className="chapter-stamp">USER PROFILE <span>01 / UNKNOWN</span></div>
+            <div className="chapter-stamp">USER PROFILE <span>/04</span></div>
             <div className="intro-copy" aria-live="polite">
-              <p className="dialogue-index">DESKTOP NARRATOR · {String(introLine + 1).padStart(2, "0")}</p>
-              <p className="intro-line">{story.intro[introLine]}</p>
+              <p className="dialogue-index">DESKTOP NARRATOR · {String(progression.introLine + 1).padStart(2, "0")}</p>
+              <p className="intro-line">{story.intro[progression.introLine]}</p>
             </div>
             <div className="intro-footer">
-              <span>{String(introLine + 1).padStart(2, "0")} / {String(story.intro.length).padStart(2, "0")}</span>
+              <span>{String(progression.introLine + 1).padStart(2, "0")} /{String(story.intro.length).padStart(2, "0")}</span>
               <button
                 className="button-dark"
-                onClick={() => (lastLine ? setStage("desktop") : setIntroLine((line) => line + 1))}
+                onClick={() =>
+                  dispatchProgression({
+                    type: "ADVANCE_INTRO",
+                    lineCount: story.intro.length,
+                  })
+                }
               >
                 {lastLine ? "ENTER DESKTOP" : "CONTINUE"} <ChevronRight size={16} />
               </button>
             </div>
           </div>
         </div>
-        <p className="intro-footnote">THIS COMPUTER IS NOT YOURS. PLEASE DON'T LOOK AT THE DOWNLOADS FOLDER.</p>
+        <p className="intro-footnote">OSN&apos;T PERSONAL SYSTEM · USER PROFILE /04</p>
       </main>
     );
   }
@@ -173,10 +186,15 @@ export function Desktop() {
     <main className="desktop-screen">
       <div className="desktop-wallpaper">
         <div className="desktop-topbar">
-          <div className="system-brand"><span className="mini-logo">S</span> VALE OS <span className="brand-divider">/</span> PERSONAL</div>
+          <div className="system-brand">
+            <Image className="mini-logo" src={favicon} alt="" />
+            <strong>OSn&apos;t</strong>
+            <span className="brand-divider">/</span>
+            <span>PERSONAL SYSTEM</span>
+          </div>
           <div className="system-status">
-            <span><Signal size={13} /> Connected to questionable Wi-Fi</span>
-            <BatteryFull size={15} />
+            <span><Signal size={13} /> NETWORK CONNECTED</span>
+            <BatteryFull size={15} aria-label="Battery full" />
             <span>{clock || "9:41 AM"}</span>
           </div>
         </div>
@@ -192,16 +210,12 @@ export function Desktop() {
             <span className="app-icon paper"><FileText size={22} strokeWidth={1.8} /></span>
             <span>Formula_Cheat_Sheet.txt</span>
           </button>
-          <button className="desktop-icon" onClick={() => launch("letter")}>
-            <span className="app-icon folder"><Folder size={22} strokeWidth={1.8} /></span>
-            <span>Uncle&apos;s files</span>
-          </button>
         </div>
 
         <div className="desktop-note">
-          <span className="note-kicker">MONDAY, APPARENTLY</span>
-          <strong>Nothing to see here.</strong>
-          <span>The desktop disagrees.</span>
+          <span className="note-kicker">SYSTEM UPDATE · 09:41</span>
+          <strong>One new deposit.</strong>
+          <span>BankyBank has something to show you.</span>
         </div>
 
         {visibleWindows.map((appWindow) => (
@@ -216,25 +230,40 @@ export function Desktop() {
           />
         ))}
 
-        {storyLine !== null && (
+        {progression.inheritanceStatus === "active" && (
           <div className="story-bar" role="status" aria-live="polite">
-            <div className="story-label">INNER MONOLOGUE <span>CHAPTER 01</span></div>
-            <p>{story.inheritance[storyLine]}</p>
-            {storyLine < story.inheritance.length - 1 ? (
+            <div className="story-label">Thinking: <span>CHAPTER 01</span></div>
+            <p>{story.inheritance[progression.inheritanceLine]}</p>
+            {progression.inheritanceLine < story.inheritance.length - 1 ? (
               <button
                 className="story-next"
-                onClick={() => setStoryLine((line) => (line === null ? 0 : line + 1))}
-                aria-label="Continue inner monologue"
+                onClick={() =>
+                  dispatchProgression({
+                    type: "ADVANCE_INHERITANCE",
+                    lineCount: story.inheritance.length,
+                  })
+                }
+                aria-label="Continue thinking"
               >
                 NEXT <ChevronRight size={15} />
               </button>
             ) : (
-              <button className="story-next" onClick={() => setStoryLine(null)}>GOT IT <X size={14} /></button>
+              <button
+                className="story-next"
+                onClick={() =>
+                  dispatchProgression({
+                    type: "ADVANCE_INHERITANCE",
+                    lineCount: story.inheritance.length,
+                  })
+                }
+              >
+                GOT IT <X size={14} />
+              </button>
             )}
           </div>
         )}
 
-        {notificationOpen && (
+        {notificationOpen && progression.inheritanceStatus === "pending" && (
           <button className="notification-card" onClick={openInheritance}>
             <span className="notification-app"><Landmark size={17} /></span>
             <span className="notification-copy">
@@ -248,7 +277,7 @@ export function Desktop() {
 
         <div className="taskbar">
           <button className="taskbar-start" onClick={() => setNotificationOpen((open) => !open)} aria-label="Toggle notification center">
-            <span className="taskbar-logo">S</span>
+            <Image className="taskbar-logo" src={favicon} alt="" />
           </button>
           <div className="taskbar-divider" />
           <div className="taskbar-apps">
@@ -272,10 +301,11 @@ export function Desktop() {
             className="taskbar-power"
             onClick={() => {
               setWindows([]);
-              setStoryLine(null);
-              setIntroLine(0);
               setNotificationOpen(true);
-              setStage("boot");
+              dispatchProgression({
+                type: "RESTART",
+                inheritanceLineCount: story.inheritance.length,
+              });
             }}
             aria-label="Restart system"
           >
