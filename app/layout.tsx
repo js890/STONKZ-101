@@ -1,17 +1,11 @@
 import type { Metadata } from "next";
-import { Lora, Manrope } from "next/font/google";
+import { DM_Sans } from "next/font/google";
 import favicon from "./Favicon.jpeg";
 import "./globals.css";
 
-const interfaceFont = Manrope({
+const interfaceFont = DM_Sans({
   subsets: ["latin"],
   variable: "--font-interface",
-  display: "swap",
-});
-
-const proseFont = Lora({
-  subsets: ["latin"],
-  variable: "--font-prose",
   display: "swap",
 });
 
@@ -32,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${interfaceFont.variable} ${proseFont.variable}`}>
+    <html lang="en" className={interfaceFont.variable}>
       <body>{children}</body>
     </html>
   );

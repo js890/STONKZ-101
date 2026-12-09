@@ -266,17 +266,6 @@ button:focus-visible {
 }
 
 .intro-line,
-.story-bar p,
-.balance-card > span:last-child,
-.bank-footnote,
-.formula-row p,
-.sheet-warning,
-.message,
-.exchange-app > p {
-  font-family: var(--font-prose), Georgia, serif;
-}
-
-.intro-line,
 .story-bar p {
   font-optical-sizing: auto;
 }
@@ -407,6 +396,19 @@ button:focus-visible {
   background: var(--surface-raised);
   color: var(--ink);
   outline: none;
+}
+
+.desktop-icon-sheet {
+  position: absolute;
+  right: 20px;
+  bottom: 74px;
+  z-index: 2;
+  width: 200px;
+  min-height: 100px;
+}
+
+.desktop-icon-sheet > span:last-child {
+  white-space: nowrap;
 }
 
 .app-icon {
@@ -1302,10 +1304,26 @@ button:focus-visible {
     height: 37px;
   }
 
+  .desktop-icon-sheet {
+    right: 10px;
+    bottom: 72px;
+    width: min(210px, calc(100vw - 24px));
+    min-height: 94px;
+  }
+
+  .desktop-icon-sheet .app-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .desktop-icon-sheet > span:last-child {
+    font-size: 10px;
+  }
+
   .desktop-note {
-    top: auto;
+    top: 61px;
     right: 12px;
-    bottom: 79px;
+    bottom: auto;
     min-width: 0;
     width: min(205px, calc(100% - 124px));
     padding: 12px;
@@ -1351,7 +1369,7 @@ button:focus-visible {
   }
 
   .story-bar {
-    bottom: 69px;
+    bottom: 184px;
     width: calc(100% - 20px);
     min-height: 102px;
     padding: 11px;
@@ -1380,6 +1398,437 @@ button:focus-visible {
 
   .taskbar-time span {
     font-size: 7px;
+  }
+}
+
+@media (min-width: 681px) and (max-width: 899px) {
+  .story-bar {
+    left: 18px;
+    width: calc(100vw - 258px);
+    transform: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .desktop-topbar {
+    height: 64px;
+    padding: 0 30px;
+    font-size: 12px;
+  }
+
+  .system-brand strong {
+    font-size: 15px;
+  }
+
+  .mini-logo {
+    width: 34px;
+    height: 34px;
+  }
+
+  .desktop-icons {
+    top: 88px;
+    left: 30px;
+    width: 174px;
+    gap: 12px;
+  }
+
+  .desktop-icon {
+    width: 160px;
+    min-height: 112px;
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .app-icon {
+    width: 54px;
+    height: 54px;
+  }
+
+  .app-icon svg {
+    width: 27px;
+    height: 27px;
+  }
+
+  .desktop-note {
+    top: 88px;
+    right: 32px;
+    min-width: 300px;
+    max-width: 340px;
+    padding: 19px 21px;
+    gap: 9px;
+  }
+
+  .desktop-note strong {
+    font-size: 17px;
+  }
+
+  .desktop-note > span:last-child {
+    font-size: 13px;
+  }
+
+  .note-kicker {
+    font-size: 10px;
+  }
+
+  .desktop-icon-sheet {
+    right: 32px;
+    bottom: 90px;
+    width: 210px;
+    min-height: 132px;
+    gap: 13px;
+    font-size: 12px;
+  }
+
+  .desktop-icon-sheet .app-icon {
+    width: 60px;
+    height: 60px;
+  }
+
+  .desktop-icon-sheet .app-icon svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .app-window {
+    top: 22%;
+    width: min(700px, calc(100vw - 360px));
+    max-height: 72vh;
+  }
+
+  .window-calculator {
+    width: 390px;
+  }
+
+  .window-sheet {
+    width: min(640px, calc(100vw - 360px));
+  }
+
+  .window-corddis {
+    width: min(480px, calc(100vw - 360px));
+  }
+
+  .window-exchange,
+  .window-task-manager {
+    width: min(520px, calc(100vw - 360px));
+  }
+
+  .window-titlebar {
+    min-height: 56px;
+    padding: 0 21px;
+    font-size: 13px;
+  }
+
+  .window-controls button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .window-status {
+    min-height: 36px;
+    padding: 0 16px;
+    font-size: 10px;
+  }
+
+  .bank-app {
+    padding: 30px;
+  }
+
+  .app-eyebrow {
+    font-size: 11px;
+  }
+
+  .bank-heading h2,
+  .exchange-app h2 {
+    font-size: 30px;
+  }
+
+  .account-tag {
+    font-size: 12px;
+  }
+
+  .balance-card {
+    margin: 24px 0;
+    padding: 22px 24px;
+    gap: 11px;
+  }
+
+  .balance-card > span:first-child,
+  .transactions-heading span,
+  .calculator-display span {
+    font-size: 11px;
+  }
+
+  .balance-card strong {
+    font-size: 42px;
+  }
+
+  .balance-card > span:last-child {
+    font-size: 12px;
+  }
+
+  .transactions-heading {
+    font-size: 14px;
+  }
+
+  .transaction-row {
+    padding: 18px 0;
+  }
+
+  .transaction-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .transaction-info strong {
+    font-size: 13px;
+  }
+
+  .transaction-info span {
+    font-size: 11px;
+  }
+
+  .transaction-amount {
+    font-size: 14px;
+  }
+
+  .bank-footnote {
+    padding-top: 14px;
+    font-size: 12px;
+  }
+
+  .calculator-app {
+    padding: 18px;
+  }
+
+  .calculator-display {
+    min-height: 100px;
+    padding: 14px 16px;
+  }
+
+  .calculator-display strong {
+    font-size: 36px;
+  }
+
+  .calculator-grid {
+    gap: 8px;
+    padding-top: 12px;
+  }
+
+  .calculator-grid button {
+    min-height: 56px;
+    font-size: 18px;
+  }
+
+  .sheet-app {
+    padding: 26px 30px 20px;
+  }
+
+  .document-heading {
+    padding-bottom: 18px;
+  }
+
+  .document-heading strong {
+    font-size: 20px;
+  }
+
+  .document-heading span,
+  .formula-row strong {
+    font-size: 11px;
+  }
+
+  .formula-row {
+    padding: 16px 0;
+  }
+
+  .formula-row strong {
+    font-size: 14px;
+  }
+
+  .formula-row code {
+    padding: 7px 10px;
+    font-size: 14px;
+  }
+
+  .formula-row p,
+  .sheet-warning {
+    font-size: 13px;
+  }
+
+  .chat-app {
+    min-height: 380px;
+    padding: 0 21px 20px;
+  }
+
+  .chat-header {
+    padding: 17px 0;
+  }
+
+  .chat-avatar {
+    width: 42px;
+    height: 42px;
+    font-size: 17px;
+  }
+
+  .chat-header > span:nth-child(2),
+  .chat-date {
+    font-size: 12px;
+  }
+
+  .chat-header small {
+    font-size: 11px;
+  }
+
+  .message {
+    margin: 10px 0;
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+
+  .chat-compose {
+    margin-top: 20px;
+    padding: 13px 15px;
+    font-size: 12px;
+  }
+
+  .exchange-app {
+    padding: 30px;
+  }
+
+  .market-closed,
+  .exchange-empty span {
+    font-size: 11px;
+  }
+
+  .exchange-app > p {
+    font-size: 15px;
+  }
+
+  .exchange-empty {
+    min-height: 130px;
+    margin-top: 20px;
+  }
+
+  .exchange-empty small {
+    font-size: 12px;
+  }
+
+  .notification-card {
+    top: 78px;
+    right: 28px;
+    width: min(440px, calc(100vw - 56px));
+    padding: 19px;
+    gap: 15px;
+  }
+
+  .notification-app {
+    width: 42px;
+    height: 42px;
+  }
+
+  .notification-source {
+    font-size: 10px;
+  }
+
+  .notification-copy strong {
+    font-size: 14px;
+  }
+
+  .notification-copy > span:last-child {
+    font-size: 12px;
+  }
+
+  .story-bar {
+    bottom: 86px;
+    width: min(700px, calc(100vw - 500px));
+    min-height: 112px;
+    padding: 18px 20px;
+    gap: 7px 15px;
+  }
+
+  .story-label {
+    font-size: 13px;
+  }
+
+  .story-bar p {
+    font-size: 16px;
+  }
+
+  .story-next {
+    padding: 10px 14px;
+    font-size: 11px;
+  }
+
+  .taskbar {
+    min-height: 72px;
+    padding: 10px 20px;
+    gap: 14px;
+  }
+
+  .taskbar-start {
+    width: 46px;
+    height: 46px;
+  }
+
+  .taskbar-logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .taskbar-divider {
+    height: 35px;
+  }
+
+  .taskbar-app {
+    min-height: 46px;
+    padding: 0 12px;
+  }
+
+  .task-icon {
+    width: 31px;
+    height: 31px;
+  }
+
+  .taskbar-app-name {
+    font-size: 12px;
+  }
+
+  .taskbar-notifications,
+  .taskbar-power {
+    width: 40px;
+    height: 40px;
+  }
+
+  .taskbar-time {
+    font-size: 13px;
+  }
+
+  .taskbar-time span {
+    font-size: 10px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .desktop-icon-sheet {
+    width: 250px;
+  }
+}
+
+@media (min-width: 900px) and (max-height: 767px) {
+  .desktop-icons {
+    top: 74px;
+    gap: 6px;
+  }
+
+  .desktop-icon {
+    min-height: 77px;
+    padding: 6px;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .desktop-icons .app-icon {
+    width: 46px;
+    height: 46px;
   }
 }
 

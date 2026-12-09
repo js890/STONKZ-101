@@ -148,6 +148,8 @@ export function Desktop() {
 
   if (progression.stage === "intro") {
     const lastLine = progression.introLine === story.intro.length - 1;
+    const profileProgress =
+      `${String(progression.introLine + 1).padStart(2, "0")}/${String(story.intro.length).padStart(2, "0")}`;
     return (
       <main className="intro-screen">
         <div className="intro-window">
@@ -156,13 +158,13 @@ export function Desktop() {
             <span className="titlebar-status">READ ONLY</span>
           </div>
           <div className="intro-content">
-            <div className="chapter-stamp">USER PROFILE <span>/04</span></div>
+            <div className="chapter-stamp">USER PROFILE <span>{profileProgress}</span></div>
             <div className="intro-copy" aria-live="polite">
               <p className="dialogue-index">DESKTOP NARRATOR · {String(progression.introLine + 1).padStart(2, "0")}</p>
               <p className="intro-line">{story.intro[progression.introLine]}</p>
             </div>
             <div className="intro-footer">
-              <span>{String(progression.introLine + 1).padStart(2, "0")} /{String(story.intro.length).padStart(2, "0")}</span>
+              <span>{profileProgress}</span>
               <button
                 className="button-dark"
                 onClick={() =>
@@ -177,7 +179,7 @@ export function Desktop() {
             </div>
           </div>
         </div>
-        <p className="intro-footnote">OSN&apos;T PERSONAL SYSTEM · USER PROFILE /04</p>
+        <p className="intro-footnote">OSN&apos;T PERSONAL SYSTEM</p>
       </main>
     );
   }
@@ -206,11 +208,12 @@ export function Desktop() {
               <span>{label}</span>
             </button>
           ))}
-          <button className="desktop-icon" onClick={() => launch("sheet")}>
-            <span className="app-icon paper"><FileText size={22} strokeWidth={1.8} /></span>
-            <span>Formula_Cheat_Sheet.txt</span>
-          </button>
         </div>
+
+        <button className="desktop-icon desktop-icon-sheet" onClick={() => launch("sheet")}>
+          <span className="app-icon paper"><FileText size={22} strokeWidth={1.8} /></span>
+          <span>Formula_Cheat_Sheet.txt</span>
+        </button>
 
         <div className="desktop-note">
           <span className="note-kicker">SYSTEM UPDATE · 09:41</span>
