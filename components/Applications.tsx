@@ -15,7 +15,12 @@ import {
   MoreHorizontal,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import {
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from "react";
 import { cheatSheet, story } from "@/game/story";
 
 export type AppId = "bank" | "calculator" | "sheet" | "corddis" | "exchange" | "task-manager";
@@ -33,7 +38,31 @@ const money = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
   maximumFractionDigits: 2,
+  useGrouping: false,
 });
+
+type WindowPosition = {
+  left: number;
+  top: number;
+};
+
+type ActiveWindowDrag = WindowPosition & {
+  pointerId: number;
+  startX: number;
+  startY: number;
+};
+
+function constrainWindowPosition(
+  left: number,
+  top: number,
+  width: number,
+  height: number,
+): WindowPosition {
+  return {
+    left: Math.max(0, Math.min(left, window.innerWidth - width)),
+    top: Math.max(0, Math.min(top, window.innerHeight - height)),
+  };
+}
 
 export function AppWindow({
   id,
@@ -50,15 +79,119 @@ export function AppWindow({
   onMinimize: () => void;
   onClose: () => void;
 }) {
+  const windowRef = useRef<HTMLElement | null>(null);
+  const activeDrag = useRef<ActiveWindowDrag | null>(null);
+  const [position, setPosition] = useState<WindowPosition | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+
+  function startWindowDrag(event: PointerEvent<HTMLElement>) {
+    if (
+      event.button !== 0 ||
+      window.innerWidth <= 680 ||
+      (event.target instanceof Element && event.target.closest("button"))
+    ) {
+      return;
+    }
+
+    const windowElement = windowRef.current;
+    if (!windowElement) return;
+
+    const bounds = windowElement.getBoundingClientRect();
+    activeDrag.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      left: bounds.left,
+      top: bounds.top,
+    };
+    setPosition({ left: bounds.left, top: bounds.top });
+    setIsDragging(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  }
+
+  function moveWindow(event: PointerEvent<HTMLElement>) {
+    const drag = activeDrag.current;
+    const windowElement = windowRef.current;
+    if (!drag || drag.pointerId !== event.pointerId || !windowElement) return;
+
+    const bounds = windowElement.getBoundingClientRect();
+    setPosition(
+      constrainWindowPosition(
+        drag.left + event.clientX - drag.startX,
+        drag.top + event.clientY - drag.startY,
+        bounds.width,
+        bounds.height,
+      ),
+    );
+  }
+
+  function finishWindowDrag(event: PointerEvent<HTMLElement>) {
+    if (activeDrag.current?.pointerId !== event.pointerId) return;
+    activeDrag.current = null;
+    setIsDragging(false);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  }
+
+  function moveWindowWithKeyboard(event: KeyboardEvent<HTMLElement>) {
+    if (event.target !== event.currentTarget || window.innerWidth <= 680) return;
+
+    const step = event.shiftKey ? 30 : 10;
+    const movement = {
+      ArrowDown: [0, step],
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+    }[event.key];
+    if (!movement || !windowRef.current) return;
+
+    const bounds = windowRef.current.getBoundingClientRect();
+    const currentPosition = position ?? { left: bounds.left, top: bounds.top };
+    setPosition(
+      constrainWindowPosition(
+        currentPosition.left + movement[0],
+        currentPosition.top + movement[1],
+        bounds.width,
+        bounds.height,
+      ),
+    );
+    onFocus();
+    event.preventDefault();
+  }
+
   return (
     <section
-      className={`app-window window-${id}`}
-      style={{ zIndex: order }}
+      ref={windowRef}
+      className={`app-window window-${id}${position ? " has-moved" : ""}${isDragging ? " is-dragging" : ""}`}
+      style={{
+        zIndex: order,
+        ...(position
+          ? {
+              left: `${position.left}px`,
+              top: `${position.top}px`,
+              right: "auto",
+              bottom: "auto",
+              transform: "none",
+            }
+          : {}),
+      }}
       role="dialog"
       aria-label={title}
-      onMouseDown={onFocus}
+      onPointerDown={onFocus}
     >
-      <header className="window-titlebar">
+      <header
+        className="window-titlebar"
+        tabIndex={0}
+        aria-label={`Move ${title} window with arrow keys`}
+        aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
+        onKeyDown={moveWindowWithKeyboard}
+        onPointerDown={startWindowDrag}
+        onPointerMove={moveWindow}
+        onPointerUp={finishWindowDrag}
+        onPointerCancel={finishWindowDrag}
+      >
         <span><AppGlyph id={id} /> {title}</span>
         <div className="window-controls">
           <button onClick={onMinimize} aria-label={`Minimize ${title}`}><Minus size={13} /></button>

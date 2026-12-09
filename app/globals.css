@@ -211,6 +211,28 @@ button:focus-visible {
   gap: 9px;
 }
 
+.app-window > .window-titlebar:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.app-window.is-dragging,
+.app-window.has-moved {
+  animation: none;
+}
+
+@media (min-width: 681px) {
+  .app-window > .window-titlebar {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .app-window.is-dragging > .window-titlebar {
+    cursor: grabbing;
+  }
+}
+
 .intro-titlebar {
   background: var(--surface-raised);
 }

@@ -271,7 +271,7 @@ export function Desktop() {
             <span className="notification-app"><Landmark size={17} /></span>
             <span className="notification-copy">
               <span className="notification-source">BANKYBANK <span>NOW</span></span>
-              <strong>Deposit received: $1,000,000.00</strong>
+              <strong>Deposit received: $1000000.00</strong>
               <span>Estate of R. Vale · Tap to review transaction</span>
             </span>
             <ChevronRight size={17} className="notification-chevron" />
