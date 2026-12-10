@@ -14,17 +14,20 @@ Format: Browser-based, single-player, linear educational adventure
 Primary audience: High school students aged 15--18
 Secondary audience: Anyone beginning to learn about finance
 
-Stonkz 101 teaches financial literacy through a humorous story told
-entirely through a fictional computer desktop.
+Stonkz 101 introduces finance and mathematics through a humorous story
+told entirely through a fictional computer desktop. It is designed
+especially for high school students with a mathematics or technology
+background, without assuming prior finance knowledge.
 
-The player helps an unnamed, ungendered first-year Finance student
-navigate the consequences of inheriting $1,000,000 from an estranged
-uncle. Friends, relatives, strangers, entrepreneurs, financial
-professionals, and internet personalities approach the student with
-increasingly complicated financial opportunities.
+The player follows an unnamed, ungendered first-year Mathematics
+student after inheriting $1,000,000 from an estranged uncle. Each level
+is a short, linear, sometimes surreal financial adventure that teaches
+useful mathematical and financial ideas through the situation itself.
 
-The player evaluates those opportunities, learns financial concepts,
-uses desktop applications and files, and makes decisions.
+Probability, statistics, optimization, and other quantitative ideas
+belong alongside foundational finance concepts. The protagonist's
+inner monologue supplies the context and explanation; the player should
+not need a separate introductory sequence to understand the premise.
 
 The computer desktop is the game world. It is not a decorative frame
 around a conventional website or visual novel.
@@ -150,36 +153,19 @@ system.
 Applications should have a shared design language while retaining
 distinct identities.
 
-Initial applications include:
+The initial desktop contains only:
 BankyBank
-The student's fictional banking application.
-
-Potential features: - Account balance. - Transactions. - Transfers. -
-Investment holdings. - Notifications. - Transaction details.
-
-The opening story event is a $1,000,000 inheritance from an estranged
-uncle.
+The student's fictional banking application, initially used to show
+the $1,000,000 inheritance.
 Corddis
-A fictional messaging application.
+The fictional messaging application. New level scenarios arrive here,
+and players start them from Corddis.
+Task Manager
+A level-history utility for replaying completed levels.
 
-Potential features: - Conversations. - Direct messages. - Message
-notifications. - Contact list. - Investment pitches and suspicious
-opportunities.
-
-Its writing should feel like plausible messaging, not a stream of forced
-jokes.
-Calculator.exe
-An interactive calculator. It should eventually support the calculations
-required by the game's financial exercises.
-Formula_Cheat_Sheet.txt
-A readable reference document containing relevant formulas, definitions,
-and explanations. Its contents can become available progressively.
-StonkExchange
-A fictional stock-market application for simulated companies, prices,
-and market information.
-
-Additional applications can be introduced when a level needs them. Do
-not build a large collection of empty placeholder apps in advance.
+Do not add other desktop applications until a level needs one. Add
+applications only when they serve a playable scenario; do not build
+empty placeholders.
 6. Story and narrative rules
 The protagonist's name and gender must remain unspecified.
 
@@ -189,8 +175,9 @@ avatar. - A face or body. - A first-person visual representation.
 The protagonist is communicated through on-screen text, inner monologue,
 messages, notifications, and interactions.
 
-The protagonist is a first-year Finance student: intelligent enough to
-learn and apply concepts, but inexperienced and sometimes overconfident.
+The protagonist is a first-year Mathematics student: comfortable with
+quantitative thinking, but inexperienced with finance and sometimes
+overconfident.
 
 The protagonist's inner monologue is the primary narrative and teaching
 device.
@@ -206,38 +193,43 @@ Humour that obscures important financial information.
 
 A good joke should not make the lesson harder to understand.
 Example voice
-Expected value. Right. We covered this in class.
+Conditional probability. Right. We covered this in class.
 
-I remember because the professor said it was important.
+I remember because the professor drew a tree diagram.
 
-I also remember checking the cafeteria menu during that lecture.
+I remember the tree diagram because it had fewer branches than my
+current choices.
 
-Mark says this investment is practically guaranteed.
+An internet stranger says switching is mathematically unnecessary.
 
 Interesting.
 
-I wonder whether "guaranteed" has a legal definition or whether Mark
-just made that up.
+I wonder whether "mathematically" has a legal definition.
 
 Use these examples as tone references, not lines that must be repeated.
 7. Game structure and learning design
 The game is linear and progresses level by level.
 
-A typical level should: 1. Begin with a desktop event: a notification,
-message, email, file, or application update. 2. Establish the situation
-and the people involved. 3. Introduce the financial concept through
-context and inner monologue. 4. Provide the information needed to
-evaluate the situation. 5. Let the player inspect relevant applications,
-files, or calculations. 6. Ask the player to make a decision or solve a
-problem. 7. Give clear feedback explaining the reasoning. 8. Show the
-narrative and simulated financial consequences. 9. Progress to the next
-level.
+A level should be short and linear: 1. Begin with a desktop event,
+usually a new Corddis message. 2. Establish a simple, possibly surreal
+situation. 3. Introduce the relevant math or finance concept through
+the situation and the protagonist's inner monologue. 4. Give the player
+the information and assumptions needed to answer one clear question or
+make one decision. 5. Explain the reasoning and show the simulated
+consequence. 6. Mark the level complete and make it replayable in Task
+Manager; unlock the next level in sequence when one exists.
 
-Potential learning topics include: - Expected value. - Probability. -
-Risk and return. - Stocks and shares. - Dividends. - Bonds. - Interest
-rates and yields. - Inflation. - Compound interest. - Diversification. -
-Portfolio allocation. - Cryptocurrency. - Volatility. - Correlation. -
-Opportunity cost. - Behavioural finance. - Financial decision-making.
+Potential topics include: - Conditional probability and the Monty Hall
+problem. - Expected value. - Statistics and distributions. - Risk and
+return. - Stocks and shares. - Dividends. - Bonds. - Interest rates and
+yields. - Inflation. - Compound interest. - Diversification. - Portfolio
+allocation. - Volatility and correlation. - Opportunity cost. -
+Behavioural finance. - Financial decision-making.
+
+Progress is strictly level-by-level. Avoid branching campaigns,
+unnecessary story choices, or chapter-style framing. Keep the player
+engaged through concise dialogue, dry humour, and a steady stream of
+interesting concepts. Use fourth-wall breaks sparingly.
 
 The game should teach decision-making, not encourage guessing which
 asset will make the most money.
@@ -289,7 +281,7 @@ game-engine logic.
 A new level should be addable primarily by defining its content and
 scenario data, rather than rewriting the desktop interface.
 
-Use strongly typed structures for: - Levels. - Characters and
+Use strongly typed structures for: - Ordered levels. - Characters and
 contacts. - Messages. - Notifications. - Dialogue. - Learning
 objectives. - Financial information. - Questions and choices. - Correct
 answers and explanations. - Consequences. - Progression conditions.
@@ -353,17 +345,19 @@ The initial prototype should establish the experience, not implement the
 whole curriculum.
 
 Prioritise:
-1. A distinctive Stonkz 101 title screen.
-2. A short introductory sequence.
-3. The fictional desktop environment.
-4. Working application windows and basic window controls.
-5. A BankyBank inheritance notification.
-6. An interactive BankyBank view showing the $1,000,000 inheritance.
-7. The protagonist's first inner-monologue reactions.
-8. A basic Calculator.exe and Formula_Cheat_Sheet.txt.
-9. Basic progress persistence, if appropriate.
-Do not build all future levels or applications before this opening
-experience is polished.
+1. A distinctive Stonkz 101 title screen that opens directly onto the
+   desktop, without a separate introduction.
+2. The fictional desktop with only BankyBank, Corddis, and Task Manager.
+3. A BankyBank inheritance notification and account view showing
+   $1,000,000.
+4. The student's identity, situation, and reactions conveyed entirely
+   through inner monologue.
+5. Corddis as the entry point for the first playable math-and-finance
+   level.
+6. Task Manager replay for completed levels.
+7. A strictly linear progression and concise, accurate feedback.
+Add other applications only when a specific level needs them. Do not
+build future levels or empty apps ahead of the opening experience.
 12. Definition of done
 A feature is not complete merely because it renders.
 

@@ -1,6 +1,7 @@
 # Stonkz 101
 
-A Million-Dollar Education: a financial-literacy adventure that takes place on a student's desktop.
+A Million-Dollar Education: a linear, math-minded financial adventure
+played entirely on the desktop of a first-year Mathematics student.
 
 ## Run locally
 
@@ -14,8 +15,13 @@ Open [http://localhost:3000](http://localhost:3000). Use `npm run typecheck` and
 ## Opening experience
 
 - **`app/`** contains the App Router entry point, global visual system, and page metadata.
-- **`components/Desktop.tsx`** manages the title/intro flow, desktop, notifications, and window state.
-- **`components/Applications.tsx`** provides the reusable window shell and application views.
-- **`game/story.ts`** holds the opening dialogue, inheritance transaction, and formula reference content.
+- **`components/Desktop.tsx`** manages the title screen, desktop, notifications, window state, and linear level progression.
+- **`components/Applications.tsx`** provides the reusable window shell and the BankyBank, Corddis, and Task Manager views.
+- **`game/story.ts`** holds the inheritance monologue and first probability level.
+- **`game/progression.ts`** controls the inheritance, level, and replay states.
 
-Start the system, advance through the introduction, then open the BankyBank inheritance notification. Desktop icons open BankyBank, Calculator.exe, Corddis, StonkExchange, the formula sheet, and Uncle's note. Application windows can be minimized and closed; the calculator supports basic arithmetic.
+Start the system and open the BankyBank inheritance notification. The
+student's inner monologue establishes the premise. Once it is complete,
+open Corddis to start Level 1, a Monty Hall probability problem. Task
+Manager replays completed levels. Application windows can be minimized
+and closed.

@@ -48,8 +48,7 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
-.boot-screen,
-.intro-screen {
+.boot-screen {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -125,8 +124,7 @@ button:focus-visible {
   letter-spacing: .01em;
 }
 
-.start-button,
-.button-dark {
+.start-button {
   min-height: 46px;
   padding: 0 19px;
   display: inline-flex;
@@ -150,8 +148,7 @@ button:focus-visible {
   margin: 12px 0 34px;
 }
 
-.start-button:hover,
-.button-dark:hover {
+.start-button:hover {
   border-color: #d3f5a5;
   background: #d3f5a5;
   transform: translateY(-1px);
@@ -176,18 +173,6 @@ button:focus-visible {
 
 @keyframes blink {
   50% { opacity: 0; }
-}
-
-.intro-screen {
-  gap: 23px;
-}
-
-.intro-window {
-  width: min(760px, 100%);
-  overflow: hidden;
-  border: 1px solid var(--line-strong);
-  border-radius: 5px;
-  background: var(--surface);
 }
 
 .window-titlebar {
@@ -233,88 +218,8 @@ button:focus-visible {
   }
 }
 
-.intro-titlebar {
-  background: var(--surface-raised);
-}
-
-.titlebar-status {
-  color: var(--accent);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: .12em;
-}
-
-.intro-content {
-  padding: clamp(25px, 6vw, 52px);
-}
-
-.chapter-stamp {
-  padding-bottom: 14px;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid var(--line);
-  color: var(--accent);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .1em;
-}
-
-.chapter-stamp span {
-  color: var(--muted-ink);
-}
-
-.intro-copy {
-  min-height: 205px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.dialogue-index {
-  color: var(--quiet-ink);
-  font-size: 10px;
-  font-weight: 650;
-  letter-spacing: .1em;
-}
-
-.intro-line {
-  max-width: 590px;
-  margin: 12px 0;
-  font-size: clamp(22px, 4vw, 32px);
-  font-weight: 550;
-  line-height: 1.35;
-  letter-spacing: -.045em;
-}
-
-.intro-line,
 .story-bar p {
   font-optical-sizing: auto;
-}
-
-.intro-footer {
-  padding-top: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid var(--line);
-  color: var(--muted-ink);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-}
-
-.button-dark {
-  min-height: 40px;
-  padding: 0 14px;
-}
-
-.intro-footnote {
-  margin: 0;
-  color: var(--quiet-ink);
-  font-size: 10px;
-  font-weight: 650;
-  letter-spacing: .1em;
-  text-align: center;
 }
 
 .desktop-screen {
@@ -608,7 +513,8 @@ button:focus-visible {
 }
 
 .bank-heading h2,
-.exchange-app h2 {
+.exchange-app h2,
+.task-manager-app h2 {
   margin: 6px 0 0;
   font-size: 24px;
   font-weight: 680;
@@ -936,6 +842,187 @@ button:focus-visible {
   font-size: 10px;
 }
 
+.level-empty {
+  margin: 22px 0;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--canvas);
+}
+
+.level-empty strong {
+  font-size: 13px;
+}
+
+.level-empty span {
+  color: var(--muted-ink);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.level-action {
+  min-height: 38px;
+  margin-top: 13px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--accent);
+  color: #172010;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .05em;
+  cursor: pointer;
+}
+
+.level-action:hover {
+  border-color: #d3f5a5;
+  background: #d3f5a5;
+}
+
+.level-challenge {
+  margin-top: 17px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+
+.level-monologue {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--accent);
+  background: var(--surface-raised);
+  color: var(--muted-ink);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.level-prompt {
+  margin-top: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.level-prompt span,
+.completed-level > div > span {
+  color: var(--muted-ink);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.level-prompt strong {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.level-choices {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.level-choice {
+  min-height: 70px;
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-raised);
+  text-align: left;
+  cursor: pointer;
+}
+
+.level-choice:hover {
+  border-color: var(--accent);
+}
+
+.level-choice strong {
+  font-size: 11px;
+}
+
+.level-choice span {
+  color: var(--muted-ink);
+  font-size: 10px;
+}
+
+.level-feedback {
+  margin-top: 15px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-raised);
+}
+
+.level-feedback > strong {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.level-feedback p {
+  margin: 9px 0 0;
+  color: var(--muted-ink);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.level-feedback .level-monologue {
+  margin-top: 12px;
+}
+
+.task-manager-app {
+  padding: 23px;
+}
+
+.task-manager-app h2 {
+  margin-top: 15px;
+}
+
+.completed-level {
+  margin-top: 16px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--canvas);
+}
+
+.completed-level > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.completed-level > div > strong {
+  font-size: 13px;
+}
+
+.completed-level .level-action {
+  flex: 0 0 auto;
+  margin-top: 0;
+}
+
+.task-manager-note {
+  margin: 12px 0 0;
+  color: var(--muted-ink);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
 .exchange-app {
   padding: 23px;
 }
@@ -1255,8 +1342,7 @@ button:focus-visible {
 }
 
 @media (max-width: 680px) {
-  .boot-screen,
-  .intro-screen {
+  .boot-screen {
     padding: 18px;
     justify-content: flex-start;
   }
@@ -1360,10 +1446,9 @@ button:focus-visible {
   }
 
   .app-window,
-  .window-calculator,
-  .window-sheet,
   .window-corddis,
-  .window-exchange {
+  .window-exchange,
+  .window-task-manager {
     position: fixed;
     top: 57px;
     right: 8px;

@@ -1,14 +1,11 @@
 "use client";
 
 import {
-  Activity,
+  ArrowUpRight,
   ArrowDownLeft,
-  BookOpen,
-  Calculator,
   ChevronRight,
   CircleHelp,
   Cpu,
-  FileText,
   Landmark,
   Mail,
   Minus,
@@ -21,16 +18,14 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { cheatSheet, story } from "@/game/story";
+import type { LevelStatus } from "@/game/progression";
+import { story, type LevelAnswer } from "@/game/story";
 
-export type AppId = "bank" | "calculator" | "sheet" | "corddis" | "exchange" | "task-manager";
+export type AppId = "bank" | "corddis" | "task-manager";
 
 export const windowTitles: Record<AppId, string> = {
   bank: "BankyBank — Everyday account",
-  calculator: "Calculator.exe",
-  sheet: "Formula_Cheat_Sheet.txt",
   corddis: "Corddis",
-  exchange: "StonkExchange",
   "task-manager": "Task Manager",
 };
 
@@ -38,7 +33,6 @@ const money = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
   maximumFractionDigits: 2,
-  useGrouping: false,
 });
 
 type WindowPosition = {
@@ -71,6 +65,13 @@ export function AppWindow({
   onFocus,
   onMinimize,
   onClose,
+  levelStatus,
+  levelAnswer,
+  firstLevelAnswer,
+  levelCompleted,
+  onStartLevel,
+  onAnswerLevel,
+  onReplayLevel,
 }: {
   id: AppId;
   title: string;
@@ -78,6 +79,13 @@ export function AppWindow({
   onFocus: () => void;
   onMinimize: () => void;
   onClose: () => void;
+  levelStatus: LevelStatus;
+  levelAnswer: LevelAnswer | null;
+  firstLevelAnswer: LevelAnswer | null;
+  levelCompleted: boolean;
+  onStartLevel: () => void;
+  onAnswerLevel: (answer: LevelAnswer) => void;
+  onReplayLevel: () => void;
 }) {
   const windowRef = useRef<HTMLElement | null>(null);
   const activeDrag = useRef<ActiveWindowDrag | null>(null);
@@ -198,96 +206,73 @@ export function AppWindow({
           <button onClick={onClose} aria-label={`Close ${title}`}><X size={13} /></button>
         </div>
       </header>
-      <div className="window-body"><AppContent id={id} /></div>
+      <div className="window-body">
+        <AppContent
+          id={id}
+          levelStatus={levelStatus}
+          levelAnswer={levelAnswer}
+          firstLevelAnswer={firstLevelAnswer}
+          levelCompleted={levelCompleted}
+          onStartLevel={onStartLevel}
+          onAnswerLevel={onAnswerLevel}
+          onReplayLevel={onReplayLevel}
+        />
+      </div>
       <footer className="window-status"><span>OSN&apos;T APPLICATION</span><MoreHorizontal size={15} /></footer>
     </section>
   );
 }
 
 function AppGlyph({ id }: { id: AppId }) {
-  const Icon = id === "bank" ? Landmark : id === "calculator" ? Calculator : id === "sheet" ? FileText : id === "corddis" ? Mail : id === "task-manager" ? Cpu : Activity;
+  const Icon = id === "bank" ? Landmark : id === "corddis" ? Mail : Cpu;
   return <Icon size={14} />;
 }
 
-function AppContent({ id }: { id: AppId }) {
+function AppContent({
+  id,
+  levelStatus,
+  levelAnswer,
+  firstLevelAnswer,
+  levelCompleted,
+  onStartLevel,
+  onAnswerLevel,
+  onReplayLevel,
+}: {
+  id: AppId;
+  levelStatus: LevelStatus;
+  levelAnswer: LevelAnswer | null;
+  firstLevelAnswer: LevelAnswer | null;
+  levelCompleted: boolean;
+  onStartLevel: () => void;
+  onAnswerLevel: (answer: LevelAnswer) => void;
+  onReplayLevel: () => void;
+}) {
   if (id === "bank") {
     return (
-      <div className="bank-app">
-        <div className="bank-heading">
-          <div><span className="app-eyebrow">EVERYDAY ACCOUNT</span><h2>Good morning.</h2></div>
-          <span className="account-tag">•• 0412</span>
-        </div>
-        <div className="balance-card">
-          <span>AVAILABLE BALANCE</span>
-          <strong>{money.format(story.transaction.amount)}</strong>
-          <span>USD · Spend responsibly - or at least convincingly.</span>
-        </div>
-        <div className="transactions-heading"><strong>Recent activity</strong><span>JUST NOW</span></div>
-        <div className="transaction-row">
-          <span className="transaction-icon"><ArrowDownLeft size={17} /></span>
-          <span className="transaction-info"><strong>{story.transaction.description}</strong><span>{story.transaction.date} · REF {story.transaction.reference}</span></span>
-          <strong className="transaction-amount">+{money.format(story.transaction.amount)}</strong>
-        </div>
-        <div className="bank-footnote"><CircleHelp size={14} /> Unexpected? You may want to sit down.</div>
-      </div>
-    );
-  }
-
-  if (id === "calculator") return <CalculatorApp />;
-
-  if (id === "sheet") {
-    return (
-      <div className="sheet-app">
-        <div className="document-heading"><BookOpen size={18} /><div><span>FINANCE 101 · QUICK REFERENCE</span><strong>Formulas worth remembering</strong></div></div>
-        {cheatSheet.map((item) => (
-          <div className="formula-row" key={item.formula}>
-            <strong>{item.formula}</strong><code>{item.expression}</code><p>{item.explanation}</p>
-          </div>
-        ))}
-        <p className="sheet-warning">These formulas are tools - not financial advice. Your professor requested that sentence.</p>
-      </div>
+      <BankApp
+        levelStatus={levelStatus}
+        firstLevelAnswer={firstLevelAnswer}
+      />
     );
   }
 
   if (id === "corddis") {
     return (
-      <div className="chat-app">
-        <div className="chat-header"><span className="chat-avatar">M</span><span><strong>Mark H.</strong><small>probably online</small></span><MoreHorizontal size={18} /></div>
-        <div className="chat-date">TODAY · 9:38 AM</div>
-        <div className="message received">You will not believe what I just found. A guaranteed investment opportunity.</div>
-        <div className="message received">Only need to get in before Friday. My cousin knows a guy.</div>
-        <div className="message sent">Those are several phrases I was specifically taught to question.</div>
-        <div className="chat-compose"><span>Message Mark...</span><ChevronRight size={17} /></div>
-      </div>
-    );
-  }
-
-  if (id === "exchange") {
-    return (
-      <div className="exchange-app">
-        <div className="exchange-top"><span className="app-eyebrow">MARKET SIMULATOR</span><span className="market-closed">● SIMULATION PAUSED</span></div>
-        <h2>The market can wait.</h2>
-        <p>No real-money trading here. The market runs on fictional prices and outcomes. Your actual money is safer on this side of the screen.</p>
-        <div className="exchange-empty"><Activity size={20} /><span>MARKET DATA NOT AVAILABLE</span><small>Try again after the opening story.</small></div>
-      </div>
+      <CorddisApp
+        levelStatus={levelStatus}
+        levelAnswer={levelAnswer}
+        onStartLevel={onStartLevel}
+        onAnswerLevel={onAnswerLevel}
+      />
     );
   }
 
   if (id === "task-manager") {
     return (
-      <div className="exchange-app">
-        <div className="exchange-top">
-          <span className="app-eyebrow">SYSTEM UTILITY</span>
-          <span className="market-closed">● PREVIEW</span>
-        </div>
-        <h2>Task Manager</h2>
-        <p>Replay controls are planned for a future update. For now this utility is still getting its processes in order.</p>
-        <div className="exchange-empty">
-          <Cpu size={20} />
-          <span>TASK MANAGER OFFLINE</span>
-          <small>No processes to inspect yet.</small>
-        </div>
-      </div>
+      <TaskManagerApp
+        levelCompleted={levelCompleted}
+        onReplayLevel={onReplayLevel}
+      />
     );
   }
 
@@ -295,85 +280,173 @@ function AppContent({ id }: { id: AppId }) {
   return exhaustive;
 }
 
-function CalculatorApp() {
-  const [display, setDisplay] = useState("0");
-  const [stored, setStored] = useState<number | null>(null);
-  const [operation, setOperation] = useState<string | null>(null);
-  const [replaceDisplay, setReplaceDisplay] = useState(false);
+function BankApp({
+  levelStatus,
+  firstLevelAnswer,
+}: {
+  levelStatus: LevelStatus;
+  firstLevelAnswer: LevelAnswer | null;
+}) {
+  const theftIsRecorded = levelStatus !== "locked";
+  const theftWasRecovered = firstLevelAnswer === "switch";
+  const balance =
+    story.transaction.amount -
+    (theftIsRecorded && !theftWasRecovered ? story.firstLevel.stolenAmount : 0);
 
-  function inputDigit(value: string) {
-    setDisplay((current) => {
-      if (replaceDisplay) {
-        setReplaceDisplay(false);
-        return value === "." ? "0." : value;
-      }
-      if (value === "." && current.includes(".")) return current;
-      return current === "0" && value !== "." ? value : current + value;
-    });
-  }
-
-  function calculate(left: number, right: number, op: string) {
-    if (op === "+") return left + right;
-    if (op === "−") return left - right;
-    if (op === "×") return left * right;
-    return right === 0 ? NaN : left / right;
-  }
-
-  function chooseOperation(op: string) {
-    const current = Number(display);
-    if (stored !== null && operation && !replaceDisplay) {
-      const result = calculate(stored, current, operation);
-      setDisplay(Number.isFinite(result) ? String(Number(result.toFixed(8))) : "ERROR");
-      setStored(Number.isFinite(result) ? result : null);
-    } else {
-      setStored(current);
-    }
-    setOperation(op);
-    setReplaceDisplay(true);
-  }
-
-  function equals() {
-    if (stored === null || !operation) return;
-    const result = calculate(stored, Number(display), operation);
-    setDisplay(Number.isFinite(result) ? String(Number(result.toFixed(8))) : "ERROR");
-    setStored(null);
-    setOperation(null);
-    setReplaceDisplay(true);
-  }
-
-  const buttons = ["C", "±", "%", "÷", "7", "8", "9", "×", "4", "5", "6", "−", "1", "2", "3", "+", "0", ".", "="];
   return (
-    <div className="calculator-app">
-      <div className="calculator-display"><span>CALCULATOR.EXE</span><strong aria-live="polite">{display}</strong></div>
-      <div className="calculator-grid">
-        {buttons.map((button) => (
-          <button
-            key={button}
-            className={`${["÷", "×", "−", "+", "="].includes(button) ? "operator" : ""} ${button === "0" ? "zero" : ""}`}
-            onClick={() => {
-              if (button === "C") {
-                setDisplay("0");
-                setStored(null);
-                setOperation(null);
-                setReplaceDisplay(false);
-              } else if (button === "±") {
-                setDisplay((current) => String(Number(current) * -1));
-              } else if (button === "%") {
-                setDisplay((current) => String(Number(current) / 100));
-              } else if (["÷", "×", "−", "+"].includes(button)) {
-                chooseOperation(button);
-              } else if (button === "=") {
-                equals();
-              } else {
-                inputDigit(button);
-              }
-            }}
-            aria-label={button === "=" ? "Equals" : button}
-          >
-            {button}
-          </button>
-        ))}
+    <div className="bank-app">
+      <div className="bank-heading">
+        <div><span className="app-eyebrow">EVERYDAY ACCOUNT</span><h2>Good morning.</h2></div>
+        <span className="account-tag">•• 0412</span>
       </div>
+      <div className="balance-card">
+        <span>AVAILABLE BALANCE</span>
+        <strong>{money.format(balance)}</strong>
+        <span>USD · Spend responsibly - or at least convincingly.</span>
+      </div>
+      <div className="transactions-heading"><strong>Recent activity</strong><span>JUST NOW</span></div>
+      <div className="transaction-row">
+        <span className="transaction-icon"><ArrowDownLeft size={17} /></span>
+        <span className="transaction-info"><strong>{story.transaction.description}</strong><span>{story.transaction.date} · REF {story.transaction.reference}</span></span>
+        <strong className="transaction-amount">+{money.format(story.transaction.amount)}</strong>
+      </div>
+      {theftIsRecorded && (
+        <div className="transaction-row">
+          <span className="transaction-icon">
+            {theftWasRecovered ? <ArrowDownLeft size={17} /> : <ArrowUpRight size={17} />}
+          </span>
+          <span className="transaction-info">
+            <strong>{theftWasRecovered ? "Corddis challenge — recovered" : "Unrecognized transfer"}</strong>
+            <span>TODAY · 09:44 AM · UNDER REVIEW</span>
+          </span>
+          <strong className="transaction-amount">
+            {theftWasRecovered ? "+" : "−"}{money.format(story.firstLevel.stolenAmount)}
+          </strong>
+        </div>
+      )}
+      <div className="bank-footnote"><CircleHelp size={14} /> Unexpected? You may want to sit down.</div>
+    </div>
+  );
+}
+
+function CorddisApp({
+  levelStatus,
+  levelAnswer,
+  onStartLevel,
+  onAnswerLevel,
+}: {
+  levelStatus: LevelStatus;
+  levelAnswer: LevelAnswer | null;
+  onStartLevel: () => void;
+  onAnswerLevel: (answer: LevelAnswer) => void;
+}) {
+  const level = story.firstLevel;
+  const isLocked = levelStatus === "locked";
+  const isAvailable = levelStatus === "available";
+
+  return (
+    <div className="chat-app">
+      <div className="chat-header">
+        <span className="chat-avatar">?</span>
+        <span><strong>{level.contact}</strong><small>new contact</small></span>
+        <MoreHorizontal size={18} />
+      </div>
+      {isLocked ? (
+        <div className="level-empty">
+          <strong>No new message.</strong>
+          <span>Check BankyBank first. The computer is trying to establish a timeline.</span>
+        </div>
+      ) : (
+        <>
+          <div className="chat-date">LEVEL {String(level.number).padStart(2, "0")} · {level.concept}</div>
+          {level.messages.map((message) => (
+            <div className="message received" key={message}>{message}</div>
+          ))}
+          {isAvailable && (
+            <button className="level-action" onClick={onStartLevel}>
+              START LEVEL {level.number} <ChevronRight size={16} />
+            </button>
+          )}
+          {levelStatus === "active" && (
+            <section className="level-challenge" aria-live="polite">
+              <p className="level-monologue">{level.innerMonologue}</p>
+              <div className="level-prompt">
+                <span>LEVEL {String(level.number).padStart(2, "0")} · {level.concept}</span>
+                <strong>{level.prompt}</strong>
+              </div>
+              <div className="level-choices">
+                {level.answers.map((answer) => (
+                  <button
+                    className="level-choice"
+                    key={answer.id}
+                    onClick={() => onAnswerLevel(answer.id)}
+                  >
+                    <strong>{answer.label}</strong>
+                    <span>{answer.odds} chance of winning</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+          {levelStatus === "complete" && levelAnswer && (
+            <section className="level-feedback">
+              <strong>
+                {levelAnswer === level.correctAnswer
+                  ? "You chose the higher-probability move."
+                  : "That move had the lower probability."}
+              </strong>
+              <p>{level.explanation}</p>
+              <p>
+                {levelAnswer === "switch"
+                  ? "The $100 was behind Door 2. Switching gets it back in this round."
+                  : "The $100 was behind Door 2. Staying misses it in this round."}
+              </p>
+              <p>{level.outcome}</p>
+              <p className="level-monologue">{level.fourthWall}</p>
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function TaskManagerApp({
+  levelCompleted,
+  onReplayLevel,
+}: {
+  levelCompleted: boolean;
+  onReplayLevel: () => void;
+}) {
+  const isComplete = levelCompleted;
+
+  return (
+    <div className="task-manager-app">
+      <div className="exchange-top">
+        <span className="app-eyebrow">LEVEL HISTORY</span>
+        <span className="market-closed">{isComplete ? "1 COMPLETE" : "NO COMPLETED LEVELS"}</span>
+      </div>
+      <h2>Task Manager</h2>
+      {isComplete ? (
+        <>
+          <div className="completed-level">
+            <div>
+              <span>LEVEL 01 · PROBABILITY + EXPECTED VALUE</span>
+              <strong>{story.firstLevel.title}</strong>
+            </div>
+            <button className="level-action" onClick={onReplayLevel}>
+              REPLAY <ChevronRight size={16} />
+            </button>
+          </div>
+          <p className="task-manager-note">Replays review your choice without changing the original outcome.</p>
+        </>
+      ) : (
+        <div className="exchange-empty">
+          <Cpu size={20} />
+          <span>NO COMPLETED LEVELS</span>
+          <small>Finish a level and it will be available to replay here.</small>
+        </div>
+      )}
     </div>
   );
 }

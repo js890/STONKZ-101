@@ -11,7 +11,7 @@ const interfaceFont = DM_Sans({
 
 export const metadata: Metadata = {
   title: "Stonkz 101 — A Million-Dollar Education",
-  description: "A very unfortunate financial adventure, currently located on this desktop.",
+  description: "A linear, math-minded financial adventure played entirely on a student's desktop.",
   icons: {
     icon: {
       url: favicon.src,
