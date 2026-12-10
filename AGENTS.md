@@ -105,9 +105,9 @@ throughout components.
 Typography
 Typography is a major part of the visual identity.
 
-Use a highly readable contemporary sans-serif for most interface text. A
-restrained display face may be used for titles or selected editorial
-moments.
+Use IBM Plex Mono as the primary interface font, with clear weights and
+comfortable line spacing. Keep body text readable, especially for the
+teenage audience.
 
 Avoid novelty fonts, pixel fonts, excessive all-caps text, and tiny
 labels. Keep body text comfortably readable, especially because the

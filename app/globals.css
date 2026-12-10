@@ -30,9 +30,8 @@ body {
 body {
   background: var(--canvas);
   color: var(--ink);
-  font-family: var(--font-interface), "Segoe UI Variable", "Segoe UI", sans-serif;
-  font-size: 14px;
-  -webkit-font-smoothing: antialiased;
+  font-family: var(--font-interface), "Cascadia Mono", "Consolas", monospace;
+  font-size: 15px;
   text-rendering: optimizeLegibility;
   font-synthesis: none;
   font-kerning: normal;
@@ -46,6 +45,34 @@ button {
 button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+.comma-marker {
+  position: relative;
+  -webkit-text-fill-color: transparent;
+}
+
+.comma-marker::before,
+.comma-marker::after {
+  position: absolute;
+  background: currentColor;
+  content: "";
+}
+
+.comma-marker::before {
+  top: .65em;
+  left: calc(.5ch - .06em);
+  width: .12em;
+  height: .12em;
+  border-radius: 50%;
+}
+
+.comma-marker::after {
+  top: .75em;
+  left: calc(.5ch - .035em);
+  width: .07em;
+  height: .22em;
+  border-radius: 999px;
 }
 
 .boot-screen {
@@ -76,7 +103,7 @@ button:focus-visible {
   justify-content: space-between;
   gap: 20px;
   color: var(--muted-ink);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
   letter-spacing: .12em;
 }
@@ -99,14 +126,14 @@ button:focus-visible {
 .eyebrow {
   margin: 0;
   color: var(--accent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .18em;
 }
 
 .boot-logo h1 {
   margin: 13px 0 0;
-  font-size: clamp(56px, 11vw, 112px);
+  font-size: clamp(59px, 11.55vw, 118px);
   font-weight: 850;
   line-height: .96;
   letter-spacing: -.09em;
@@ -119,7 +146,7 @@ button:focus-visible {
 .boot-subtitle {
   margin: 14px 0 0;
   color: var(--muted-ink);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 500;
   letter-spacing: .01em;
 }
@@ -135,7 +162,7 @@ button:focus-visible {
   border-radius: 4px;
   background: var(--accent);
   color: #172010;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
   letter-spacing: .08em;
   cursor: pointer;
@@ -157,7 +184,7 @@ button:focus-visible {
 .boot-caption {
   margin: 20px 0 0;
   color: var(--muted-ink);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: .025em;
 }
 
@@ -171,7 +198,7 @@ button:focus-visible {
   border-bottom: 1px solid var(--line);
   background: var(--surface-raised);
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: .015em;
 }
@@ -224,30 +251,23 @@ button:focus-visible {
   padding: 0 23px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
   border-bottom: 1px solid var(--line);
   background: var(--surface);
   color: var(--muted-ink);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
   letter-spacing: .06em;
 }
 
-.system-brand,
-.system-status,
-.system-status > span {
+.system-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-
-.system-brand {
   color: var(--ink);
 }
 
 .system-brand strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 760;
   letter-spacing: -.025em;
 }
@@ -267,10 +287,6 @@ button:focus-visible {
 
 .brand-divider {
   color: var(--line-strong);
-}
-
-.system-status {
-  gap: 19px;
 }
 
 .desktop-icons {
@@ -295,7 +311,7 @@ button:focus-visible {
   border-radius: 4px;
   background: transparent;
   color: var(--muted-ink);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 550;
   line-height: 1.3;
   text-align: center;
@@ -374,18 +390,18 @@ button:focus-visible {
 }
 
 .desktop-note strong {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 650;
 }
 
 .desktop-note > span:last-child {
   color: var(--muted-ink);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .note-kicker {
   color: var(--accent);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: .1em;
 }
@@ -454,7 +470,7 @@ button:focus-visible {
   justify-content: space-between;
   border-top: 1px solid var(--line);
   color: var(--quiet-ink);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 650;
   letter-spacing: .08em;
 }
@@ -472,7 +488,7 @@ button:focus-visible {
 
 .app-eyebrow {
   color: var(--muted-ink);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: .12em;
 }
@@ -481,14 +497,14 @@ button:focus-visible {
 .exchange-app h2,
 .task-manager-app h2 {
   margin: 6px 0 0;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 680;
   letter-spacing: -.055em;
 }
 
 .account-tag {
   color: var(--muted-ink);
-  font-size: 10px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -505,14 +521,14 @@ button:focus-visible {
 
 .balance-card > span:first-child {
   color: #b9d1b3;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: .1em;
 }
 
 .balance-card strong {
   color: #edf5e6;
-  font-size: 34px;
+  font-size: 36px;
   font-weight: 670;
   letter-spacing: -.06em;
   font-variant-numeric: tabular-nums;
@@ -520,7 +536,7 @@ button:focus-visible {
 
 .balance-card > span:last-child {
   color: #adbeaa;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .transactions-heading {
@@ -529,12 +545,12 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--line);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .transactions-heading span {
   color: var(--quiet-ink);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 650;
 }
 
@@ -565,17 +581,17 @@ button:focus-visible {
 }
 
 .transaction-info strong {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .transaction-info span {
   color: var(--muted-ink);
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .transaction-amount {
   color: var(--accent);
-  font-size: 12px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -587,7 +603,7 @@ button:focus-visible {
   gap: 7px;
   border-top: 1px solid var(--line);
   color: var(--muted-ink);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .calculator-app {
@@ -609,7 +625,7 @@ button:focus-visible {
 
 .calculator-display span {
   color: var(--muted-ink);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 650;
   letter-spacing: .1em;
   text-align: left;
@@ -617,7 +633,7 @@ button:focus-visible {
 
 .calculator-display strong {
   overflow: hidden;
-  font-size: 29px;
+  font-size: 31px;
   font-weight: 550;
   font-variant-numeric: tabular-nums;
 }
@@ -635,7 +651,7 @@ button:focus-visible {
   border-radius: 3px;
   background: var(--surface-raised);
   color: var(--ink);
-  font-size: 15px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -676,14 +692,14 @@ button:focus-visible {
 
 .document-heading span {
   color: var(--muted-ink);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 650;
   letter-spacing: .1em;
 }
 
 .document-heading strong {
   color: var(--ink);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 650;
   letter-spacing: -.025em;
 }
@@ -696,7 +712,7 @@ button:focus-visible {
 .formula-row strong {
   margin-bottom: 7px;
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -713,14 +729,14 @@ button:focus-visible {
 .formula-row p {
   margin: 7px 0 0;
   color: var(--muted-ink);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
 .sheet-warning {
   margin: 11px 0 0;
   color: var(--warning);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
 }
 
@@ -747,7 +763,7 @@ button:focus-visible {
   border-radius: 50%;
   background: #2b3949;
   color: #e5c494;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -756,18 +772,18 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .chat-header small {
   color: var(--muted-ink);
-  font-size: 9px;
+  font-size: 10px;
 }
 
 .chat-date {
   margin: 14px 0;
   color: var(--quiet-ink);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 650;
   text-align: center;
 }
@@ -780,7 +796,7 @@ button:focus-visible {
   border: 1px solid var(--line);
   border-radius: 5px;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -804,7 +820,7 @@ button:focus-visible {
   border-radius: 4px;
   background: var(--canvas);
   color: var(--quiet-ink);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .level-empty {
@@ -819,12 +835,12 @@ button:focus-visible {
 }
 
 .level-empty strong {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .level-empty span {
   color: var(--muted-ink);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -840,7 +856,7 @@ button:focus-visible {
   border-radius: 4px;
   background: var(--accent);
   color: #172010;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
   letter-spacing: .05em;
   cursor: pointer;
@@ -871,7 +887,7 @@ button:focus-visible {
   display: block;
   margin-bottom: 5px;
   color: var(--accent);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: .08em;
 }
@@ -880,7 +896,7 @@ button:focus-visible {
 .level-hint p {
   margin: 0;
   color: var(--muted-ink);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -909,7 +925,7 @@ button:focus-visible {
 .level-replay-note {
   margin: 11px 0 0;
   color: var(--warning);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: .06em;
 }
@@ -924,13 +940,13 @@ button:focus-visible {
 .level-prompt span,
 .completed-level > div > span {
   color: var(--muted-ink);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: .08em;
 }
 
 .level-prompt strong {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -961,12 +977,12 @@ button:focus-visible {
 }
 
 .level-choice strong {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .level-choice span {
   color: var(--muted-ink);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .level-feedback {
@@ -979,13 +995,13 @@ button:focus-visible {
 
 .level-feedback > strong {
   color: var(--accent);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .level-feedback p {
   margin: 9px 0 0;
   color: var(--muted-ink);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -1016,7 +1032,7 @@ button:focus-visible {
 }
 
 .completed-level > div > strong {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .completed-level .level-action {
@@ -1027,7 +1043,7 @@ button:focus-visible {
 .task-manager-note {
   margin: 12px 0 0;
   color: var(--muted-ink);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
 }
 
@@ -1044,7 +1060,7 @@ button:focus-visible {
 
 .market-closed {
   color: var(--warning);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 650;
 }
 
@@ -1055,7 +1071,7 @@ button:focus-visible {
 .exchange-app > p {
   max-width: 380px;
   color: var(--muted-ink);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
 }
 
@@ -1074,14 +1090,14 @@ button:focus-visible {
 }
 
 .exchange-empty span {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
   letter-spacing: .06em;
 }
 
 .exchange-empty small {
   color: var(--quiet-ink);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .notification-card {
@@ -1136,7 +1152,7 @@ button:focus-visible {
   display: flex;
   justify-content: space-between;
   color: var(--accent);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: .08em;
 }
@@ -1147,13 +1163,13 @@ button:focus-visible {
 }
 
 .notification-copy strong {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 
 .notification-copy > span:last-child {
   color: var(--muted-ink);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .notification-chevron {
@@ -1183,7 +1199,7 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   color: var(--accent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: -.01em;
 }
@@ -1198,7 +1214,7 @@ button:focus-visible {
   margin: 0;
   align-self: center;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
 }
 
@@ -1214,7 +1230,7 @@ button:focus-visible {
   border-radius: 3px;
   background: var(--surface-raised);
   color: var(--ink);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: .06em;
   cursor: pointer;
@@ -1303,7 +1319,7 @@ button:focus-visible {
 }
 
 .taskbar-app-name {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -1339,13 +1355,13 @@ button:focus-visible {
   align-items: flex-end;
   gap: 3px;
   color: var(--ink);
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
 .taskbar-time span {
   color: var(--muted-ink);
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 600;
 }
 
@@ -1362,7 +1378,7 @@ button:focus-visible {
 
   .boot-topline,
   .boot-bottomline {
-    font-size: 8px;
+    font-size: 9px;
   }
 
   .boot-bottomline span:last-child {
@@ -1382,24 +1398,15 @@ button:focus-visible {
   .desktop-topbar {
     height: 49px;
     padding: 0 12px;
-    font-size: 9px;
+    font-size: 10px;
   }
 
   .system-brand {
     gap: 7px;
   }
 
-  .system-brand > span:last-child,
-  .system-status > span:first-child {
-    display: none;
-  }
-
   .brand-divider {
     display: none;
-  }
-
-  .system-status {
-    gap: 10px;
   }
 
   .desktop-icons {
@@ -1412,7 +1419,7 @@ button:focus-visible {
   .desktop-icon {
     min-height: 75px;
     padding: 5px 3px;
-    font-size: 9px;
+    font-size: 10px;
   }
 
   .app-icon {
@@ -1430,11 +1437,11 @@ button:focus-visible {
   }
 
   .desktop-note strong {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .desktop-note > span:last-child {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .app-window,
@@ -1459,11 +1466,11 @@ button:focus-visible {
   }
 
   .balance-card strong {
-    font-size: 29px;
+    font-size: 31px;
   }
 
   .transaction-info span {
-    font-size: 8px;
+    font-size: 9px;
   }
 
   .story-bar {
@@ -1474,7 +1481,7 @@ button:focus-visible {
   }
 
   .story-bar p {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .taskbar {
@@ -1491,11 +1498,11 @@ button:focus-visible {
   }
 
   .taskbar-time {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .taskbar-time span {
-    font-size: 7px;
+    font-size: 8px;
   }
 }
 
@@ -1511,11 +1518,11 @@ button:focus-visible {
   .desktop-topbar {
     height: 64px;
     padding: 0 30px;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .system-brand strong {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .mini-logo {
@@ -1534,7 +1541,7 @@ button:focus-visible {
     width: 160px;
     min-height: 112px;
     gap: 12px;
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .app-icon {
@@ -1557,15 +1564,15 @@ button:focus-visible {
   }
 
   .desktop-note strong {
-    font-size: 17px;
+    font-size: 18px;
   }
 
   .desktop-note > span:last-child {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .note-kicker {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .app-window {
@@ -1585,7 +1592,7 @@ button:focus-visible {
   .window-titlebar {
     min-height: 56px;
     padding: 0 21px;
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .window-controls button {
@@ -1596,7 +1603,7 @@ button:focus-visible {
   .window-status {
     min-height: 36px;
     padding: 0 16px;
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .bank-app {
@@ -1604,16 +1611,16 @@ button:focus-visible {
   }
 
   .app-eyebrow {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .bank-heading h2,
   .exchange-app h2 {
-    font-size: 30px;
+    font-size: 32px;
   }
 
   .account-tag {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .balance-card {
@@ -1625,19 +1632,19 @@ button:focus-visible {
   .balance-card > span:first-child,
   .transactions-heading span,
   .calculator-display span {
-    font-size: 11px;
-  }
-
-  .balance-card strong {
-    font-size: 42px;
-  }
-
-  .balance-card > span:last-child {
     font-size: 12px;
   }
 
+  .balance-card strong {
+    font-size: 45px;
+  }
+
+  .balance-card > span:last-child {
+    font-size: 13px;
+  }
+
   .transactions-heading {
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .transaction-row {
@@ -1650,20 +1657,20 @@ button:focus-visible {
   }
 
   .transaction-info strong {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .transaction-info span {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .transaction-amount {
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .bank-footnote {
     padding-top: 14px;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .calculator-app {
@@ -1676,7 +1683,7 @@ button:focus-visible {
   }
 
   .calculator-display strong {
-    font-size: 36px;
+    font-size: 38px;
   }
 
   .calculator-grid {
@@ -1686,7 +1693,7 @@ button:focus-visible {
 
   .calculator-grid button {
     min-height: 56px;
-    font-size: 18px;
+    font-size: 19px;
   }
 
   .sheet-app {
@@ -1698,12 +1705,12 @@ button:focus-visible {
   }
 
   .document-heading strong {
-    font-size: 20px;
+    font-size: 21px;
   }
 
   .document-heading span,
   .formula-row strong {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .formula-row {
@@ -1711,17 +1718,17 @@ button:focus-visible {
   }
 
   .formula-row strong {
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .formula-row code {
     padding: 7px 10px;
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .formula-row p,
   .sheet-warning {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .chat-app {
@@ -1736,28 +1743,28 @@ button:focus-visible {
   .chat-avatar {
     width: 42px;
     height: 42px;
-    font-size: 17px;
+    font-size: 18px;
   }
 
   .chat-header > span:nth-child(2),
   .chat-date {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .chat-header small {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .message {
     margin: 10px 0;
     padding: 12px 14px;
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .chat-compose {
     margin-top: 20px;
     padding: 13px 15px;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .exchange-app {
@@ -1766,11 +1773,11 @@ button:focus-visible {
 
   .market-closed,
   .exchange-empty span {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .exchange-app > p {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .exchange-empty {
@@ -1779,7 +1786,7 @@ button:focus-visible {
   }
 
   .exchange-empty small {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .notification-card {
@@ -1796,15 +1803,15 @@ button:focus-visible {
   }
 
   .notification-source {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .notification-copy strong {
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .notification-copy > span:last-child {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .story-bar {
@@ -1816,16 +1823,16 @@ button:focus-visible {
   }
 
   .story-label {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .story-bar p {
-    font-size: 16px;
+    font-size: 17px;
   }
 
   .story-next {
     padding: 10px 14px;
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .taskbar {
@@ -1859,7 +1866,7 @@ button:focus-visible {
   }
 
   .taskbar-app-name {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .taskbar-notifications,
@@ -1869,11 +1876,11 @@ button:focus-visible {
   }
 
   .taskbar-time {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .taskbar-time span {
-    font-size: 10px;
+    font-size: 11px;
   }
 }
 
@@ -1887,7 +1894,7 @@ button:focus-visible {
     min-height: 77px;
     padding: 6px;
     gap: 6px;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .desktop-icons .app-icon {

@@ -18,6 +18,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
+import { CommaText } from "@/components/CommaText";
 import { calculateBankBalance } from "@/game/finance";
 import type { LevelStatus } from "@/game/progression";
 import { story, type LevelAnswer } from "@/game/story";
@@ -336,14 +337,14 @@ function BankApp({
       </div>
       <div className="balance-card">
         <span>AVAILABLE BALANCE</span>
-        <strong>{money.format(balance)}</strong>
+        <strong><CommaText text={money.format(balance)} /></strong>
         <span>USD · Spend responsibly - or at least convincingly.</span>
       </div>
       <div className="transactions-heading"><strong>Recent activity</strong><span>LOCAL TIME</span></div>
       <div className="transaction-row">
         <span className="transaction-icon"><ArrowDownLeft size={17} /></span>
-        <span className="transaction-info"><strong>{story.transaction.description}</strong><span>{bankTransactionTimes.inheritance} · REF {story.transaction.reference}</span></span>
-        <strong className="transaction-amount">+{money.format(story.transaction.amount)}</strong>
+        <span className="transaction-info"><strong><CommaText text={story.transaction.description} /></strong><span><CommaText text={bankTransactionTimes.inheritance} /> · REF {story.transaction.reference}</span></span>
+        <strong className="transaction-amount">+<CommaText text={money.format(story.transaction.amount)} /></strong>
       </div>
       {theftIsRecorded && (
         <div className="transaction-row">
@@ -352,10 +353,10 @@ function BankApp({
           </span>
           <span className="transaction-info">
             <strong>Unrecognized transfer</strong>
-            <span>{bankTransactionTimes.theft} · UNDER REVIEW</span>
+            <span><CommaText text={bankTransactionTimes.theft} /> · UNDER REVIEW</span>
           </span>
           <strong className="transaction-amount">
-            −{money.format(story.firstLevel.stolenAmount)}
+            −<CommaText text={money.format(story.firstLevel.stolenAmount)} />
           </strong>
         </div>
       )}
@@ -364,10 +365,10 @@ function BankApp({
           <span className="transaction-icon"><ArrowDownLeft size={17} /></span>
           <span className="transaction-info">
             <strong>Hacker reward · return + bonus</strong>
-            <span>{bankTransactionTimes.reward} · CORDDIS</span>
+            <span><CommaText text={bankTransactionTimes.reward} /> · CORDDIS</span>
           </span>
           <strong className="transaction-amount">
-            +{money.format(story.firstLevel.stolenAmount * 2)}
+            +<CommaText text={money.format(story.firstLevel.stolenAmount * 2)} />
           </strong>
         </div>
       )}
@@ -430,7 +431,7 @@ function CorddisApp({
             beat.kind === "thought" ? (
               <div className="level-thought" key={index}>
                 <span>INNER MONOLOGUE</span>
-                <p>{beat.text}</p>
+                <p><CommaText text={beat.text} /></p>
               </div>
             ) : (
               <div
@@ -440,7 +441,7 @@ function CorddisApp({
                 <span className="message-author">
                   {beat.speaker === "hacker" ? level.contact : "YOU"}
                 </span>
-                {beat.text}
+                <CommaText text={beat.text} />
               </div>
             ),
           )}
@@ -456,11 +457,11 @@ function CorddisApp({
             <section className="level-challenge" aria-live="polite">
               <div className="level-hint">
                 <span>INNER MONOLOGUE · HINT</span>
-                <p>{level.hint}</p>
+                <p><CommaText text={level.hint} /></p>
               </div>
               <div className="level-prompt">
                 <span>LEVEL {String(level.number).padStart(2, "0")} · {level.concept}</span>
-                <strong>{level.prompt}</strong>
+                <strong><CommaText text={level.prompt} /></strong>
               </div>
               <div className="level-choices">
                 {level.answers.map((answer) => (
@@ -484,17 +485,17 @@ function CorddisApp({
                     : "That choice was less likely to win."}
                 </strong>
                 {level.explanation.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
+                  <p key={paragraph}><CommaText text={paragraph} /></p>
                 ))}
-                <p>{level.outcome}</p>
+                <p><CommaText text={level.outcome} /></p>
               </section>
               <div className="message received level-ending-message">
                 <span className="message-author">{level.contact}</span>
-                {ending.hackerReply}
+                <CommaText text={ending.hackerReply} />
               </div>
               <div className="level-thought level-ending-thought">
                 <span>INNER MONOLOGUE</span>
-                <p>{ending.innerMonologue}</p>
+                <p><CommaText text={ending.innerMonologue} /></p>
               </div>
             </>
           )}

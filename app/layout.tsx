@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { DM_Sans } from "next/font/google";
+import { IBM_Plex_Mono } from "next/font/google";
 import favicon from "./Favicon.jpeg";
 import "./globals.css";
 
-const interfaceFont = DM_Sans({
+const interfaceFont = IBM_Plex_Mono({
   subsets: ["latin"],
   variable: "--font-interface",
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
