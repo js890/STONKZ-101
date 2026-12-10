@@ -2,13 +2,19 @@ import type { LevelAnswer } from "@/game/story";
 
 export type GameStage = "boot" | "desktop";
 export type InheritanceStatus = "pending" | "active" | "complete";
-export type LevelStatus = "locked" | "available" | "active" | "complete";
+export type LevelStatus =
+  | "locked"
+  | "available"
+  | "conversation"
+  | "active"
+  | "complete";
 
 export type GameProgression = {
   stage: GameStage;
   inheritanceStatus: InheritanceStatus;
   inheritanceLine: number;
   levelStatus: LevelStatus;
+  dialogueLine: number;
   levelAnswer: LevelAnswer | null;
   firstLevelAnswer: LevelAnswer | null;
   levelCompleted: boolean;
@@ -20,6 +26,7 @@ export type ProgressionAction =
   | { type: "OPEN_INHERITANCE" }
   | { type: "ADVANCE_INHERITANCE"; lineCount: number }
   | { type: "START_LEVEL" }
+  | { type: "ADVANCE_LEVEL_DIALOGUE"; dialogueCount: number }
   | { type: "ANSWER_LEVEL"; answer: LevelAnswer }
   | { type: "REPLAY_LEVEL" }
   | { type: "RESTART" };
@@ -29,6 +36,7 @@ export const initialGameProgression: GameProgression = {
   inheritanceStatus: "pending",
   inheritanceLine: 0,
   levelStatus: "locked",
+  dialogueLine: 0,
   levelAnswer: null,
   firstLevelAnswer: null,
   levelCompleted: false,
@@ -65,10 +73,20 @@ export function progressionReducer(
       if (state.stage !== "desktop" || state.levelStatus !== "available") return state;
       return {
         ...state,
-        levelStatus: "active",
+        levelStatus: "conversation",
+        dialogueLine: 0,
         levelAnswer: null,
         isReplaying: false,
       };
+
+    case "ADVANCE_LEVEL_DIALOGUE": {
+      if (state.stage !== "desktop" || state.levelStatus !== "conversation") return state;
+      const lastLine = Math.max(0, action.dialogueCount - 1);
+      if (state.dialogueLine >= lastLine) {
+        return { ...state, levelStatus: "active" };
+      }
+      return { ...state, dialogueLine: state.dialogueLine + 1 };
+    }
 
     case "ANSWER_LEVEL":
       if (state.stage !== "desktop" || state.levelStatus !== "active") return state;
@@ -80,14 +98,14 @@ export function progressionReducer(
           ? state.firstLevelAnswer
           : action.answer,
         levelCompleted: true,
-        isReplaying: false,
       };
 
     case "REPLAY_LEVEL":
       if (state.stage !== "desktop" || !state.levelCompleted) return state;
       return {
         ...state,
-        levelStatus: "active",
+        levelStatus: "conversation",
+        dialogueLine: 0,
         levelAnswer: null,
         isReplaying: true,
       };

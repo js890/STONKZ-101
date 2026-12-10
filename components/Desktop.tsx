@@ -12,12 +12,18 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
-import { AppWindow, type AppId, windowTitles } from "@/components/Applications";
+import {
+  AppWindow,
+  type AppId,
+  type BankTransactionTimes,
+  windowTitles,
+} from "@/components/Applications";
 import {
   initialGameProgression,
   progressionReducer,
+  type GameProgression,
 } from "@/game/progression";
-import { story } from "@/game/story";
+import { story, type LevelAnswer } from "@/game/story";
 import favicon from "@/app/Favicon.jpeg";
 
 type WindowState = {
@@ -25,6 +31,84 @@ type WindowState = {
   minimized: boolean;
   order: number;
 };
+
+type SystemUpdate = {
+  title: string;
+  detail: string;
+  target: AppId;
+};
+
+function formatComputerTime(date: Date): string {
+  return new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function formatComputerTimestamp(date: Date): string {
+  const now = new Date();
+  const isToday =
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate();
+  const dateLabel = isToday
+    ? "TODAY"
+    : new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+        .format(date)
+        .toUpperCase();
+
+  return `${dateLabel} · ${formatComputerTime(date)}`;
+}
+
+const emptyBankTransactionTimes: BankTransactionTimes = {
+  inheritance: "",
+  theft: "",
+  reward: "",
+};
+
+function getIdleSystemUpdate(progression: GameProgression): SystemUpdate {
+  if (progression.inheritanceStatus === "pending") {
+    return {
+      title: "BankyBank has a new deposit.",
+      detail: "Open BankyBank to review the inheritance.",
+      target: "bank",
+    };
+  }
+
+  if (progression.inheritanceStatus === "active") {
+    return {
+      title: "Your inheritance thoughts are waiting.",
+      detail: "Return to BankyBank to continue.",
+      target: "bank",
+    };
+  }
+
+  if (progression.levelStatus === "available") {
+    return {
+      title: "Your first Corddis message is waiting.",
+      detail: "Open Corddis to begin Level 01.",
+      target: "corddis",
+    };
+  }
+
+  if (progression.levelStatus === "conversation" || progression.levelStatus === "active") {
+    return {
+      title: "The Level 01 conversation is still open.",
+      detail: "Return to Corddis to continue.",
+      target: "corddis",
+    };
+  }
+
+  return {
+    title: "Level 01 is on record.",
+    detail: "Open Task Manager to replay it.",
+    target: "task-manager",
+  };
+}
 
 const apps: { id: AppId; label: string; icon: typeof Landmark; color: string }[] = [
   { id: "bank", label: "BankyBank", icon: Landmark, color: "mint" },
@@ -39,17 +123,20 @@ export function Desktop() {
   );
   const [windows, setWindows] = useState<WindowState[]>([]);
   const [notificationOpen, setNotificationOpen] = useState(true);
+  const [activityVersion, setActivityVersion] = useState(0);
+  const [systemUpdate, setSystemUpdate] = useState<SystemUpdate | null>(null);
   const [clock, setClock] = useState("");
   const [dateLabel, setDateLabel] = useState("");
+  const [bankTransactionTimes, setBankTransactionTimes] =
+    useState<BankTransactionTimes>(emptyBankTransactionTimes);
+
+  function recordProgressionEvent() {
+    setActivityVersion((version) => version + 1);
+    setSystemUpdate(null);
+  }
 
   useEffect(() => {
-    const updateClock = () =>
-      setClock(
-        new Intl.DateTimeFormat("en-US", {
-          hour: "numeric",
-          minute: "2-digit",
-        }).format(new Date()),
-      );
+    const updateClock = () => setClock(formatComputerTime(new Date()));
     const updateDate = () =>
       setDateLabel(
         new Intl.DateTimeFormat("en-US", {
@@ -65,6 +152,21 @@ export function Desktop() {
     const timer = window.setInterval(updateClock, 30_000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (progression.stage !== "desktop") return;
+    const timer = window.setTimeout(
+      () => setSystemUpdate(getIdleSystemUpdate(progression)),
+      120_000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [activityVersion, progression]);
+
+  useEffect(() => {
+    if (!systemUpdate) return;
+    const timer = window.setTimeout(() => setSystemUpdate(null), 30_000);
+    return () => window.clearTimeout(timer);
+  }, [systemUpdate]);
 
   const visibleWindows = useMemo(
     () => windows.filter((appWindow) => !appWindow.minimized).sort((a, b) => a.order - b.order),
@@ -109,20 +211,88 @@ export function Desktop() {
   }
 
   function openInheritance() {
+    recordProgressionEvent();
     dispatchProgression({ type: "OPEN_INHERITANCE" });
+  }
+
+  function openCorddisNotification() {
+    recordProgressionEvent();
+    launch("corddis");
+  }
+
+  function openSystemUpdate() {
+    if (!systemUpdate) return;
+    const target = systemUpdate.target;
+    recordProgressionEvent();
+    if (progression.inheritanceStatus === "pending" && target === "bank") {
+      dispatchProgression({ type: "OPEN_INHERITANCE" });
+      launch("bank");
+      return;
+    }
+    launch(target);
   }
 
   function advanceInheritance() {
     const completesInheritance =
       progression.inheritanceLine === story.inheritance.length - 1;
+    recordProgressionEvent();
     dispatchProgression({
       type: "ADVANCE_INHERITANCE",
       lineCount: story.inheritance.length,
     });
-    if (completesInheritance) setNotificationOpen(true);
+    if (completesInheritance) {
+      const theftTime = formatComputerTimestamp(new Date());
+      setBankTransactionTimes((times) => ({
+        ...times,
+        theft: theftTime,
+      }));
+      setNotificationOpen(true);
+    }
+  }
+
+  function startSystem() {
+    setBankTransactionTimes({
+      ...emptyBankTransactionTimes,
+      inheritance: formatComputerTimestamp(new Date()),
+    });
+    dispatchProgression({ type: "START" });
+  }
+
+  function startLevel() {
+    recordProgressionEvent();
+    dispatchProgression({ type: "START_LEVEL" });
+  }
+
+  function advanceLevelDialogue() {
+    recordProgressionEvent();
+    dispatchProgression({
+      type: "ADVANCE_LEVEL_DIALOGUE",
+      dialogueCount: story.firstLevel.dialogue.length,
+    });
+  }
+
+  function answerLevel(answer: LevelAnswer) {
+    const isFirstCompletion = !progression.levelCompleted;
+    recordProgressionEvent();
+    dispatchProgression({ type: "ANSWER_LEVEL", answer });
+    if (isFirstCompletion && answer === "switch") {
+      const rewardTime = formatComputerTimestamp(new Date());
+      setBankTransactionTimes((times) => ({
+        ...times,
+        reward: rewardTime,
+      }));
+    }
+    if (isFirstCompletion) {
+      setSystemUpdate({
+        title: "Level 01 complete.",
+        detail: "Task Manager can replay completed levels.",
+        target: "task-manager",
+      });
+    }
   }
 
   function replayLevel() {
+    recordProgressionEvent();
     dispatchProgression({ type: "REPLAY_LEVEL" });
     launch("corddis");
   }
@@ -141,7 +311,7 @@ export function Desktop() {
             <h1>STONKZ <span>101</span></h1>
             <p className="boot-subtitle">A Million-Dollar Education</p>
           </div>
-          <button className="start-button" onClick={() => dispatchProgression({ type: "START" })}>
+          <button className="start-button" onClick={startSystem}>
             START SYSTEM <ChevronRight size={17} strokeWidth={2.5} />
           </button>
           <div className="boot-bottomline">
@@ -149,7 +319,7 @@ export function Desktop() {
             <span>NO TERMS. NO REFUNDS.</span>
           </div>
         </div>
-        <p className="boot-caption"><span className="cursor-block" /> A suspiciously normal day begins...</p>
+        <p className="boot-caption">A suspiciously normal day begins...</p>
       </main>
     );
   }
@@ -167,7 +337,7 @@ export function Desktop() {
           <div className="system-status">
             <span><Signal size={13} /> NETWORK CONNECTED</span>
             <BatteryFull size={15} aria-label="Battery full" />
-            <span>{clock || "9:41 AM"}</span>
+            <span>{clock || "--:--"}</span>
           </div>
         </div>
 
@@ -180,31 +350,18 @@ export function Desktop() {
           ))}
         </div>
 
-        <div className="desktop-note">
-          <span className="note-kicker">SYSTEM UPDATE · {dateLabel || "TODAY"}</span>
-          <strong>
-            {progression.inheritanceStatus === "pending"
-              ? "One new deposit."
-              : progression.inheritanceStatus === "active"
-                ? "A sudden inheritance."
-              : progression.levelStatus === "available"
-                ? "Corddis has a new message."
-                : progression.levelStatus === "active"
-                  ? "Level 1 is underway."
-                  : "Level 1 is complete."}
-          </strong>
-          <span>
-            {progression.inheritanceStatus === "pending"
-              ? "BankyBank has something to show you."
-              : progression.inheritanceStatus === "active"
-                ? "The deposit is in your account. The implications are arriving shortly."
-              : progression.levelStatus === "available"
-                ? "Open Corddis to begin Level 1."
-                : progression.levelStatus === "active"
-                  ? "Open Corddis to continue the probability challenge."
-                  : "Open Task Manager to replay completed levels."}
-          </span>
-        </div>
+        {systemUpdate && (
+          <button
+            className="desktop-note"
+            onClick={openSystemUpdate}
+            aria-live="polite"
+            aria-label={`${systemUpdate.title} ${systemUpdate.detail}`}
+          >
+            <span className="note-kicker">SYSTEM UPDATE · {clock || "NOW"}</span>
+            <strong>{systemUpdate.title}</strong>
+            <span>{systemUpdate.detail}</span>
+          </button>
+        )}
 
         {visibleWindows.map((appWindow) => (
           <AppWindow
@@ -215,14 +372,16 @@ export function Desktop() {
             onFocus={() => focus(appWindow.id)}
             onMinimize={() => minimize(appWindow.id)}
             onClose={() => close(appWindow.id)}
+            bankTransactionTimes={bankTransactionTimes}
             levelStatus={progression.levelStatus}
+            dialogueLine={progression.dialogueLine}
             levelAnswer={progression.levelAnswer}
             firstLevelAnswer={progression.firstLevelAnswer}
             levelCompleted={progression.levelCompleted}
-            onStartLevel={() => dispatchProgression({ type: "START_LEVEL" })}
-            onAnswerLevel={(answer) =>
-              dispatchProgression({ type: "ANSWER_LEVEL", answer })
-            }
+            isReplaying={progression.isReplaying}
+            onStartLevel={startLevel}
+            onAdvanceDialogue={advanceLevelDialogue}
+            onAnswerLevel={answerLevel}
             onReplayLevel={replayLevel}
           />
         ))}
@@ -251,6 +410,7 @@ export function Desktop() {
         )}
 
         {notificationOpen &&
+          !systemUpdate &&
           (progression.inheritanceStatus === "pending" ||
             progression.levelStatus === "available") && (
           <button
@@ -258,7 +418,7 @@ export function Desktop() {
             onClick={
               progression.inheritanceStatus === "pending"
                 ? openInheritance
-                : () => launch("corddis")
+                : openCorddisNotification
             }
           >
             <span className="notification-app">
@@ -280,7 +440,7 @@ export function Desktop() {
               </strong>
               <span>
                 {progression.inheritanceStatus === "pending"
-                  ? "Estate of R. Vale · Tap to review transaction"
+                  ? "From R. Vale · Tap to review transaction"
                   : "A new message · Tap to open Corddis"}
               </span>
             </span>
@@ -309,12 +469,14 @@ export function Desktop() {
             <Bell size={17} />
             <span className="notification-dot" />
           </button>
-          <div className="taskbar-time">{clock || "9:41 AM"}<span>{dateLabel || "TODAY"}</span></div>
+          <div className="taskbar-time">{clock || "--:--"}<span>{dateLabel || "TODAY"}</span></div>
           <button
             className="taskbar-power"
             onClick={() => {
               setWindows([]);
               setNotificationOpen(true);
+              setBankTransactionTimes(emptyBankTransactionTimes);
+              recordProgressionEvent();
               dispatchProgression({ type: "RESTART" });
             }}
             aria-label="Restart system"

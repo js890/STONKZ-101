@@ -161,20 +161,6 @@ button:focus-visible {
   letter-spacing: .025em;
 }
 
-.cursor-block {
-  width: 7px;
-  height: 12px;
-  margin-right: 8px;
-  display: inline-block;
-  background: var(--accent);
-  vertical-align: -2px;
-  animation: blink 1.2s steps(2) infinite;
-}
-
-@keyframes blink {
-  50% { opacity: 0; }
-}
-
 .window-titlebar {
   min-height: 47px;
   padding: 0 17px;
@@ -325,19 +311,6 @@ button:focus-visible {
   outline: none;
 }
 
-.desktop-icon-sheet {
-  position: absolute;
-  right: 20px;
-  bottom: 74px;
-  z-index: 2;
-  width: 200px;
-  min-height: 100px;
-}
-
-.desktop-icon-sheet > span:last-child {
-  white-space: nowrap;
-}
-
 .app-icon {
   width: 43px;
   height: 43px;
@@ -378,6 +351,7 @@ button:focus-visible {
 
 .desktop-note {
   position: absolute;
+  z-index: 80;
   top: 75px;
   right: 24px;
   min-width: 236px;
@@ -389,6 +363,14 @@ button:focus-visible {
   border: 1px solid var(--line);
   border-radius: 5px;
   background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.desktop-note:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-raised);
 }
 
 .desktop-note strong {
@@ -410,7 +392,7 @@ button:focus-visible {
 
 .app-window {
   position: absolute;
-  top: 15%;
+  top: 50%;
   left: 50%;
   width: min(570px, calc(100vw - 290px));
   max-height: 72vh;
@@ -420,34 +402,17 @@ button:focus-visible {
   border: 1px solid var(--line-strong);
   border-radius: 5px;
   background: var(--surface);
-  transform: translateX(-36%);
+  transform: translate(-50%, -50%);
   animation: window-open .18s ease-out;
 }
 
 @keyframes window-open {
-  from { opacity: .75; transform: translate(-36%, 5px); }
-  to { opacity: 1; transform: translate(-36%, 0); }
-}
-
-.window-calculator {
-  top: 17%;
-  left: 55%;
-  width: 320px;
-}
-
-.window-sheet {
-  top: 11%;
-  width: min(530px, calc(100vw - 290px));
+  from { opacity: .75; }
+  to { opacity: 1; }
 }
 
 .window-corddis {
-  top: 13%;
-  left: 54%;
   width: min(410px, calc(100vw - 290px));
-}
-
-.window-exchange {
-  width: min(460px, calc(100vw - 290px));
 }
 
 .window-task-manager {
@@ -892,14 +857,61 @@ button:focus-visible {
   border-top: 1px solid var(--line);
 }
 
-.level-monologue {
-  margin: 0;
+.level-thought,
+.level-hint {
+  margin: 11px 0;
   padding: 10px 12px;
   border-left: 2px solid var(--accent);
   background: var(--surface-raised);
+}
+
+.level-thought > span,
+.level-hint > span,
+.message-author {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.level-thought p,
+.level-hint p {
+  margin: 0;
   color: var(--muted-ink);
   font-size: 11px;
   line-height: 1.55;
+}
+
+.level-hint {
+  margin: 0 0 13px;
+  border-left-color: var(--warning);
+}
+
+.level-hint > span {
+  color: var(--warning);
+}
+
+.message-author {
+  margin-bottom: 5px;
+  color: var(--muted-ink);
+}
+
+.level-ending-message {
+  margin-top: 15px;
+}
+
+.level-ending-thought {
+  margin-top: 12px;
+}
+
+.level-replay-note {
+  margin: 11px 0 0;
+  color: var(--warning);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .06em;
 }
 
 .level-prompt {
@@ -975,10 +987,6 @@ button:focus-visible {
   color: var(--muted-ink);
   font-size: 11px;
   line-height: 1.55;
-}
-
-.level-feedback .level-monologue {
-  margin-top: 12px;
 }
 
 .task-manager-app {
@@ -1412,22 +1420,6 @@ button:focus-visible {
     height: 37px;
   }
 
-  .desktop-icon-sheet {
-    right: 10px;
-    bottom: 72px;
-    width: min(210px, calc(100vw - 24px));
-    min-height: 94px;
-  }
-
-  .desktop-icon-sheet .app-icon {
-    width: 42px;
-    height: 42px;
-  }
-
-  .desktop-icon-sheet > span:last-child {
-    font-size: 10px;
-  }
-
   .desktop-note {
     top: 61px;
     right: 12px;
@@ -1447,7 +1439,6 @@ button:focus-visible {
 
   .app-window,
   .window-corddis,
-  .window-exchange,
   .window-task-manager {
     position: fixed;
     top: 57px;
@@ -1577,44 +1568,16 @@ button:focus-visible {
     font-size: 10px;
   }
 
-  .desktop-icon-sheet {
-    right: 32px;
-    bottom: 90px;
-    width: 210px;
-    min-height: 132px;
-    gap: 13px;
-    font-size: 12px;
-  }
-
-  .desktop-icon-sheet .app-icon {
-    width: 60px;
-    height: 60px;
-  }
-
-  .desktop-icon-sheet .app-icon svg {
-    width: 30px;
-    height: 30px;
-  }
-
   .app-window {
-    top: 22%;
+    top: 50%;
     width: min(700px, calc(100vw - 360px));
     max-height: 72vh;
-  }
-
-  .window-calculator {
-    width: 390px;
-  }
-
-  .window-sheet {
-    width: min(640px, calc(100vw - 360px));
   }
 
   .window-corddis {
     width: min(480px, calc(100vw - 360px));
   }
 
-  .window-exchange,
   .window-task-manager {
     width: min(520px, calc(100vw - 360px));
   }
@@ -1911,12 +1874,6 @@ button:focus-visible {
 
   .taskbar-time span {
     font-size: 10px;
-  }
-}
-
-@media (min-width: 1200px) {
-  .desktop-icon-sheet {
-    width: 250px;
   }
 }
 

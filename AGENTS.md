@@ -114,6 +114,7 @@ labels. Keep body text comfortably readable, especially because the
 audience includes teenagers.
 
 Use a consistent type scale and line-height system.
+Keep the title screen restrained; do not use a blinking dot or cursor.
 4. The desktop is the game
 All narrative activity should happen within the fictional computer
 environment.
@@ -126,6 +127,13 @@ controls. - Contextual menus and interaction states.
 
 Do not make the desktop a static illustration with fake controls.
 Visible controls should work.
+
+System Update is a contextual nudge, not a permanent desktop card. Show
+it after two minutes without a level event or replay, and dismiss it
+after 30 seconds or when clicked. Clicking it opens the relevant app.
+The first completion of Level 01 is the exception: immediately show a
+30-second System Update directing the player to Task Manager.
+
 Window behaviour
 Implement a reusable window-management system. Windows should support
 the behaviours appropriate to the application: - Open. - Close. -
@@ -135,6 +143,10 @@ smaller screens.
 
 Avoid unnecessary window-management complexity. Prioritise predictable,
 reliable interactions.
+
+Place app windows near the centre of the usable desktop so their content
+is immediately visible. Preserve the existing full-screen adaptation on
+narrow screens.
 
 The desktop should remain the persistent environment as the player
 advances through levels. Do not navigate to a new conventional web page
@@ -181,6 +193,12 @@ overconfident.
 
 The protagonist's inner monologue is the primary narrative and teaching
 device.
+
+Use inner monologue during levels as well as the inheritance opening.
+Give the protagonist room to react to financial consequences and trade
+short, witty messages with other characters through the relevant app.
+The dialogue should advance in readable beats rather than arriving as a
+single wall of text.
 Tone
 The writing should be: - Dry. - Sarcastic. - Observant. - Witty. -
 Occasionally absurd. - Occasionally self-aware.
@@ -219,6 +237,18 @@ make one decision. 5. Explain the reasoning and show the simulated
 consequence. 6. Mark the level complete and make it replayable in Task
 Manager; unlock the next level in sequence when one exists.
 
+For quantitative choices, give the player a useful in-character hint
+before the decision, but do not disclose which option has the better
+odds before the player answers. After the answer, explain the math and
+show the consequence. Distinct outcomes may affect the simulated bank
+balance and the eventual ending; keep those outcomes deterministic.
+Task Manager replays are for practice and do not replace the first
+recorded outcome.
+
+For the first level, staying leaves the account $100 lower. Switching
+returns the stolen $100 and awards a further $100 bonus. Preserve the
+recorded balance for the eventual game ending.
+
 Potential topics include: - Conditional probability and the Monty Hall
 problem. - Expected value. - Statistics and distributions. - Risk and
 return. - Stocks and shares. - Dividends. - Bonds. - Interest rates and
@@ -245,6 +275,9 @@ Financial accuracy and safety
 - Make calculations deterministic and testable.
 - Show assumptions and units in financial exercises.
 - Ensure answer explanations are accurate and age-appropriate.
+- Use plain language suitable for high-school readers and understandable
+  to middle-school readers; define technical terms with concrete examples
+  and break explanations into short, readable steps.
 - Do not reward reckless risk-taking merely because it produces a
   large simulated gain.
 8. Technical architecture
@@ -346,7 +379,7 @@ whole curriculum.
 
 Prioritise:
 1. A distinctive Stonkz 101 title screen that opens directly onto the
-   desktop, without a separate introduction.
+   desktop, without a separate introduction or blinking dot/cursor.
 2. The fictional desktop with only BankyBank, Corddis, and Task Manager.
 3. A BankyBank inheritance notification and account view showing
    $1,000,000.
@@ -354,8 +387,11 @@ Prioritise:
    through inner monologue.
 5. Corddis as the entry point for the first playable math-and-finance
    level.
-6. Task Manager replay for completed levels.
-7. A strictly linear progression and concise, accurate feedback.
+6. A dialogue-rich first level with an indirect hint and clearly distinct
+   outcomes that update the simulated bank balance.
+7. Task Manager replay for completed levels, plus its first-completion
+   System Update introduction.
+8. A strictly linear progression and concise, accurate feedback.
 Add other applications only when a specific level needs them. Do not
 build future levels or empty apps ahead of the opening experience.
 12. Definition of done
