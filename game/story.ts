@@ -1,5 +1,3 @@
-export type LevelAnswer = "stay" | "switch";
-
 export type LevelDialogueBeat =
   | { kind: "message"; speaker: "hacker" | "student"; text: string }
   | { kind: "thought"; text: string };
@@ -93,3 +91,5 @@ export const story = {
     },
   },
 };
+
+export type LevelAnswer = (typeof story.firstLevel.answers)[number]["id"];

@@ -1,45 +1,24 @@
 "use client";
 
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  ChevronRight,
-  CircleHelp,
-  Cpu,
-  Landmark,
-  Mail,
-  Minus,
-  MoreHorizontal,
-  X,
-} from "lucide-react";
+import { Minus, MoreHorizontal, X } from "lucide-react";
 import {
   useRef,
   useState,
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { calculateBankBalance } from "@/game/finance";
+import { BankyBankApp } from "@/components/apps/BankyBankApp";
+import { CorddisApp } from "@/components/apps/CorddisApp";
+import { TaskManagerApp } from "@/components/apps/TaskManagerApp";
+import { appRegistry } from "@/components/desktop/appRegistry";
+import type {
+  AppId,
+  BankTransactionTimes,
+} from "@/components/desktop/types";
 import type { LevelStatus } from "@/game/progression";
-import { story, type LevelAnswer } from "@/game/story";
+import type { LevelAnswer } from "@/game/story";
 
-export type AppId = "bank" | "corddis" | "task-manager";
-export type BankTransactionTimes = {
-  inheritance: string;
-  theft: string;
-  reward: string;
-};
-
-export const windowTitles: Record<AppId, string> = {
-  bank: "BankyBank — Everyday account",
-  corddis: "Corddis",
-  "task-manager": "Task Manager",
-};
-
-const money = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 2,
-});
+export type { AppId, BankTransactionTimes } from "@/components/desktop/types";
 
 type WindowPosition = {
   left: number;
@@ -242,7 +221,7 @@ export function AppWindow({
 }
 
 function AppGlyph({ id }: { id: AppId }) {
-  const Icon = id === "bank" ? Landmark : id === "corddis" ? Mail : Cpu;
+  const Icon = appRegistry[id].icon;
   return <Icon size={14} />;
 }
 
@@ -273,273 +252,37 @@ function AppContent({
   onAnswerLevel: (answer: LevelAnswer) => void;
   onReplayLevel: () => void;
 }) {
-  if (id === "bank") {
-    return (
-      <BankApp
-        bankTransactionTimes={bankTransactionTimes}
-        levelStatus={levelStatus}
-        firstLevelAnswer={firstLevelAnswer}
-      />
-    );
+  switch (id) {
+    case "bank":
+      return (
+        <BankyBankApp
+          bankTransactionTimes={bankTransactionTimes}
+          levelStatus={levelStatus}
+          firstLevelAnswer={firstLevelAnswer}
+        />
+      );
+    case "corddis":
+      return (
+        <CorddisApp
+          levelStatus={levelStatus}
+          dialogueLine={dialogueLine}
+          levelAnswer={levelAnswer}
+          isReplaying={isReplaying}
+          onStartLevel={onStartLevel}
+          onAdvanceDialogue={onAdvanceDialogue}
+          onAnswerLevel={onAnswerLevel}
+        />
+      );
+    case "task-manager":
+      return (
+        <TaskManagerApp
+          levelCompleted={levelCompleted}
+          onReplayLevel={onReplayLevel}
+        />
+      );
+    default: {
+      const exhaustive: never = id;
+      return exhaustive;
+    }
   }
-
-  if (id === "corddis") {
-    return (
-      <CorddisApp
-        levelStatus={levelStatus}
-        dialogueLine={dialogueLine}
-        levelAnswer={levelAnswer}
-        isReplaying={isReplaying}
-        onStartLevel={onStartLevel}
-        onAdvanceDialogue={onAdvanceDialogue}
-        onAnswerLevel={onAnswerLevel}
-      />
-    );
-  }
-
-  if (id === "task-manager") {
-    return (
-      <TaskManagerApp
-        levelCompleted={levelCompleted}
-        onReplayLevel={onReplayLevel}
-      />
-    );
-  }
-
-  const exhaustive: never = id;
-  return exhaustive;
-}
-
-function BankApp({
-  bankTransactionTimes,
-  levelStatus,
-  firstLevelAnswer,
-}: {
-  bankTransactionTimes: BankTransactionTimes;
-  levelStatus: LevelStatus;
-  firstLevelAnswer: LevelAnswer | null;
-}) {
-  const theftIsRecorded = levelStatus !== "locked";
-  const theftWasRecovered = firstLevelAnswer === "switch";
-  const balance = calculateBankBalance({
-    inheritanceDollars: story.transaction.amount,
-    stolenDollars: story.firstLevel.stolenAmount,
-    theftRecorded: theftIsRecorded,
-    firstLevelAnswer,
-  });
-
-  return (
-    <div className="bank-app">
-      <div className="bank-heading">
-        <div><span className="app-eyebrow">EVERYDAY ACCOUNT</span><h2>Good morning.</h2></div>
-        <span className="account-tag">•• 0412</span>
-      </div>
-      <div className="balance-card">
-        <span>AVAILABLE BALANCE</span>
-        <strong>{money.format(balance)}</strong>
-        <span>USD · Spend responsibly - or at least convincingly.</span>
-      </div>
-      <div className="transactions-heading"><strong>Recent activity</strong><span>LOCAL TIME</span></div>
-      <div className="transaction-row">
-        <span className="transaction-icon"><ArrowDownLeft size={17} /></span>
-        <span className="transaction-info"><strong>{story.transaction.description}</strong><span>{bankTransactionTimes.inheritance} · REF {story.transaction.reference}</span></span>
-        <strong className="transaction-amount">+{money.format(story.transaction.amount)}</strong>
-      </div>
-      {theftIsRecorded && (
-        <div className="transaction-row">
-          <span className="transaction-icon">
-            <ArrowUpRight size={17} />
-          </span>
-          <span className="transaction-info">
-            <strong>Unrecognized transfer</strong>
-            <span>{bankTransactionTimes.theft} · UNDER REVIEW</span>
-          </span>
-          <strong className="transaction-amount">
-            −{money.format(story.firstLevel.stolenAmount)}
-          </strong>
-        </div>
-      )}
-      {theftWasRecovered && (
-        <div className="transaction-row">
-          <span className="transaction-icon"><ArrowDownLeft size={17} /></span>
-          <span className="transaction-info">
-            <strong>Hacker reward · return + bonus</strong>
-            <span>{bankTransactionTimes.reward} · CORDDIS</span>
-          </span>
-          <strong className="transaction-amount">
-            +{money.format(story.firstLevel.stolenAmount * 2)}
-          </strong>
-        </div>
-      )}
-      <div className="bank-footnote"><CircleHelp size={14} /> Unexpected? You may want to sit down.</div>
-    </div>
-  );
-}
-
-function CorddisApp({
-  levelStatus,
-  dialogueLine,
-  levelAnswer,
-  isReplaying,
-  onStartLevel,
-  onAdvanceDialogue,
-  onAnswerLevel,
-}: {
-  levelStatus: LevelStatus;
-  dialogueLine: number;
-  levelAnswer: LevelAnswer | null;
-  isReplaying: boolean;
-  onStartLevel: () => void;
-  onAdvanceDialogue: () => void;
-  onAnswerLevel: (answer: LevelAnswer) => void;
-}) {
-  const level = story.firstLevel;
-  const isLocked = levelStatus === "locked";
-  const isAvailable = levelStatus === "available";
-  const ending = levelAnswer ? level.endings[levelAnswer] : null;
-
-  return (
-    <div className="chat-app">
-      <div className="chat-header">
-        <span className="chat-avatar">?</span>
-        <span><strong>{level.contact}</strong><small>new contact</small></span>
-        <MoreHorizontal size={18} />
-      </div>
-      {isLocked ? (
-        <div className="level-empty">
-          <strong>No new message.</strong>
-          <span>Check BankyBank first. The computer is trying to establish a timeline.</span>
-        </div>
-      ) : isAvailable ? (
-        <div className="level-empty">
-          <strong>A new message from an unknown contact.</strong>
-          <span>There is an unrecognized $100 transfer. The sender claims it is educational.</span>
-          <button className="level-action" onClick={onStartLevel}>
-            OPEN MESSAGE <ChevronRight size={16} />
-          </button>
-        </div>
-      ) : (
-        <div className="level-conversation">
-          <div className="chat-date">LEVEL {String(level.number).padStart(2, "0")} · {level.concept}</div>
-          {isReplaying && (
-            <p className="level-replay-note">
-              REPLAY · Practice run only; BankyBank keeps your first outcome.
-            </p>
-          )}
-          {level.dialogue.slice(0, dialogueLine + 1).map((beat, index) =>
-            beat.kind === "thought" ? (
-              <div className="level-thought" key={index}>
-                <span>INNER MONOLOGUE</span>
-                <p>{beat.text}</p>
-              </div>
-            ) : (
-              <div
-                className={`message ${beat.speaker === "hacker" ? "received" : "sent"}`}
-                key={index}
-              >
-                <span className="message-author">
-                  {beat.speaker === "hacker" ? level.contact : "YOU"}
-                </span>
-                {beat.text}
-              </div>
-            ),
-          )}
-          {levelStatus === "conversation" && (
-            <button className="level-action" onClick={onAdvanceDialogue}>
-              {dialogueLine === level.dialogue.length - 1
-                ? "MAKE YOUR CHOICE"
-                : "NEXT MESSAGE"}
-              <ChevronRight size={16} />
-            </button>
-          )}
-          {levelStatus === "active" && (
-            <section className="level-challenge" aria-live="polite">
-              <div className="level-hint">
-                <span>INNER MONOLOGUE · HINT</span>
-                <p>{level.hint}</p>
-              </div>
-              <div className="level-prompt">
-                <span>LEVEL {String(level.number).padStart(2, "0")} · {level.concept}</span>
-                <strong>{level.prompt}</strong>
-              </div>
-              <div className="level-choices">
-                {level.answers.map((answer) => (
-                  <button
-                    className="level-choice"
-                    key={answer.id}
-                    onClick={() => onAnswerLevel(answer.id)}
-                  >
-                    <strong>{answer.label}</strong>
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-          {levelStatus === "complete" && ending && (
-            <>
-              <section className="level-feedback">
-                <strong>
-                  {levelAnswer === level.correctAnswer
-                    ? "You picked the strategy that wins more often."
-                    : "That choice was less likely to win."}
-                </strong>
-                {level.explanation.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-                <p>{level.outcome}</p>
-              </section>
-              <div className="message received level-ending-message">
-                <span className="message-author">{level.contact}</span>
-                {ending.hackerReply}
-              </div>
-              <div className="level-thought level-ending-thought">
-                <span>INNER MONOLOGUE</span>
-                <p>{ending.innerMonologue}</p>
-              </div>
-            </>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function TaskManagerApp({
-  levelCompleted,
-  onReplayLevel,
-}: {
-  levelCompleted: boolean;
-  onReplayLevel: () => void;
-}) {
-  const isComplete = levelCompleted;
-
-  return (
-    <div className="task-manager-app">
-      <div className="exchange-top">
-        <span className="app-eyebrow">LEVEL HISTORY</span>
-        <span className="market-closed">{isComplete ? "1 COMPLETE" : "NO COMPLETED LEVELS"}</span>
-      </div>
-      <h2>Task Manager</h2>
-      {isComplete ? (
-        <>
-          <div className="completed-level">
-            <div>
-              <span>LEVEL 01 · PROBABILITY + EXPECTED VALUE</span>
-              <strong>{story.firstLevel.title}</strong>
-            </div>
-            <button className="level-action" onClick={onReplayLevel}>
-              REPLAY <ChevronRight size={16} />
-            </button>
-          </div>
-          <p className="task-manager-note">Replays are for practice; your first outcome stays on record.</p>
-        </>
-      ) : (
-        <div className="exchange-empty">
-          <Cpu size={20} />
-          <span>NO COMPLETED LEVELS</span>
-          <small>Finish a level and it will be available to replay here.</small>
-        </div>
-      )}
-    </div>
-  );
 }

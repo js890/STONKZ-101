@@ -128,11 +128,11 @@ controls. - Contextual menus and interaction states.
 Do not make the desktop a static illustration with fake controls.
 Visible controls should work.
 
-System Update is a contextual nudge, not a permanent desktop card. Show
-it after two minutes without a level event or replay, and dismiss it
-after 30 seconds or when clicked. Clicking it opens the relevant app.
-The first completion of Level 01 is the exception: immediately show a
-30-second System Update directing the player to Task Manager.
+Use actionable notifications for new events. Keep each notification in
+the notification center until the player clicks it, then open the
+relevant application. Do not show timed idle reminders or auto-dismiss
+notifications. The first completion of Level 01 adds a notification
+directing the player to Task Manager.
 
 Window behaviour
 Implement a reusable window-management system. Windows should support
@@ -390,7 +390,7 @@ Prioritise:
 6. A dialogue-rich first level with an indirect hint and clearly distinct
    outcomes that update the simulated bank balance.
 7. Task Manager replay for completed levels, plus its first-completion
-   System Update introduction.
+   notification.
 8. A strictly linear progression and concise, accurate feedback.
 Add other applications only when a specific level needs them. Do not
 build future levels or empty apps ahead of the opening experience.
