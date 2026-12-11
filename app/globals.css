@@ -19,6 +19,8 @@
 
 * {
   box-sizing: border-box;
+  font-family: Consolas, "Courier New", monospace !important;
+  font-weight: 400 !important;
 }
 
 html,
@@ -30,16 +32,42 @@ body {
 body {
   background: var(--canvas);
   color: var(--ink);
-  font-family: var(--font-interface), "Cascadia Mono", "Consolas", monospace;
   font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: .01em;
   text-rendering: optimizeLegibility;
   font-synthesis: none;
   font-kerning: normal;
 }
 
-button {
+button,
+input,
+textarea,
+select {
   color: inherit;
   font: inherit;
+  font-family: Consolas, "Courier New", monospace;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: .01em;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+strong,
+code,
+pre,
+kbd,
+samp {
+  font-family: Consolas, "Courier New", monospace;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: .01em;
 }
 
 button:focus-visible {
@@ -47,33 +75,6 @@ button:focus-visible {
   outline-offset: 3px;
 }
 
-.comma-marker {
-  position: relative;
-  -webkit-text-fill-color: transparent;
-}
-
-.comma-marker::before,
-.comma-marker::after {
-  position: absolute;
-  background: currentColor;
-  content: "";
-}
-
-.comma-marker::before {
-  top: .65em;
-  left: calc(.5ch - .06em);
-  width: .12em;
-  height: .12em;
-  border-radius: 50%;
-}
-
-.comma-marker::after {
-  top: .75em;
-  left: calc(.5ch - .035em);
-  width: .07em;
-  height: .22em;
-  border-radius: 999px;
-}
 
 .boot-screen {
   min-height: 100svh;
@@ -136,7 +137,7 @@ button:focus-visible {
   font-size: clamp(59px, 11.55vw, 118px);
   font-weight: 850;
   line-height: .96;
-  letter-spacing: -.09em;
+  letter-spacing: .01em;
 }
 
 .boot-logo h1 span {
@@ -269,7 +270,7 @@ button:focus-visible {
 .system-brand strong {
   font-size: 14px;
   font-weight: 760;
-  letter-spacing: -.025em;
+  letter-spacing: .01em;
 }
 
 .mini-logo,
@@ -499,7 +500,7 @@ button:focus-visible {
   margin: 6px 0 0;
   font-size: 26px;
   font-weight: 680;
-  letter-spacing: -.055em;
+  letter-spacing: .01em;
 }
 
 .account-tag {
@@ -530,7 +531,7 @@ button:focus-visible {
   color: #edf5e6;
   font-size: 36px;
   font-weight: 670;
-  letter-spacing: -.06em;
+  letter-spacing: .01em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -701,7 +702,7 @@ button:focus-visible {
   color: var(--ink);
   font-size: 18px;
   font-weight: 650;
-  letter-spacing: -.025em;
+  letter-spacing: .01em;
 }
 
 .formula-row {
@@ -723,7 +724,11 @@ button:focus-visible {
   border-radius: 3px;
   background: var(--canvas);
   color: var(--accent);
-  font: 11px/1.4 "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: .01em;
 }
 
 .formula-row p {
@@ -1201,7 +1206,7 @@ button:focus-visible {
   color: var(--accent);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: -.01em;
+  letter-spacing: .01em;
 }
 
 .story-label span {

@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
-import { CommaText } from "@/components/CommaText";
 import {
   AppWindow,
   type AppId,
@@ -352,8 +351,8 @@ export function Desktop() {
             aria-label={`${systemUpdate.title} ${systemUpdate.detail}`}
           >
             <span className="note-kicker">SYSTEM UPDATE · {clock || "NOW"}</span>
-            <strong><CommaText text={systemUpdate.title} /></strong>
-            <span><CommaText text={systemUpdate.detail} /></span>
+            <strong>{systemUpdate.title}</strong>
+            <span>{systemUpdate.detail}</span>
           </button>
         )}
 
@@ -383,7 +382,7 @@ export function Desktop() {
         {progression.inheritanceStatus === "active" && (
           <div className="story-bar" role="status" aria-live="polite">
             <div className="story-label">Thinking: <span>INHERITANCE</span></div>
-            <p><CommaText text={story.inheritance[progression.inheritanceLine]} /></p>
+            <p>{story.inheritance[progression.inheritanceLine]}</p>
             {progression.inheritanceLine < story.inheritance.length - 1 ? (
               <button
                 className="story-next"
@@ -428,13 +427,9 @@ export function Desktop() {
                 <span>NOW</span>
               </span>
               <strong>
-                <CommaText
-                  text={
-                    progression.inheritanceStatus === "pending"
-                      ? "Deposit received: $1,000,000.00"
-                      : "Level 1 is ready: The Door Problem"
-                  }
-                />
+                {progression.inheritanceStatus === "pending"
+                  ? "Deposit received: $1,000,000.00"
+                  : "Level 1 is ready: The Door Problem"}
               </strong>
               <span>
                 {progression.inheritanceStatus === "pending"
@@ -467,7 +462,7 @@ export function Desktop() {
             <Bell size={17} />
             <span className="notification-dot" />
           </button>
-          <div className="taskbar-time">{clock || "--:--"}<span><CommaText text={dateLabel || "TODAY"} /></span></div>
+          <div className="taskbar-time">{clock || "--:--"}<span>{dateLabel || "TODAY"}</span></div>
           <button
             className="taskbar-power"
             onClick={() => {

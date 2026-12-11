@@ -1,14 +1,6 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono } from "next/font/google";
 import favicon from "./Favicon.jpeg";
 import "./globals.css";
-
-const interfaceFont = IBM_Plex_Mono({
-  subsets: ["latin"],
-  variable: "--font-interface",
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Stonkz 101 — A Million-Dollar Education",
@@ -27,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={interfaceFont.variable}>
+    <html lang="en">
       <body>{children}</body>
     </html>
   );
