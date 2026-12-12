@@ -769,14 +769,6 @@ button:focus-visible {
   font-size: 10px;
 }
 
-.chat-date {
-  margin: 14px 0;
-  color: var(--quiet-ink);
-  font-size: 10px;
-  font-weight: 650;
-  text-align: center;
-}
-
 .message {
   width: fit-content;
   max-width: 88%;
@@ -797,6 +789,20 @@ button:focus-visible {
   margin-left: auto;
   border-color: #405346;
   background: #1c2a22;
+}
+
+.chat-event {
+  width: fit-content;
+  max-width: 90%;
+  margin: 13px auto;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--canvas);
+  color: var(--muted-ink);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
 }
 
 .chat-compose {
@@ -862,53 +868,13 @@ button:focus-visible {
   border-top: 1px solid var(--line);
 }
 
-.level-thought,
-.level-hint {
-  margin: 11px 0;
-  padding: 10px 12px;
-  border-left: 2px solid var(--accent);
-  background: var(--surface-raised);
-}
-
-.level-thought > span,
-.level-hint > span,
 .message-author {
   display: block;
   margin-bottom: 5px;
-  color: var(--accent);
+  color: var(--muted-ink);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .08em;
-}
-
-.level-thought p,
-.level-hint p {
-  margin: 0;
-  color: var(--muted-ink);
-  font-size: 12px;
-  line-height: 1.55;
-}
-
-.level-hint {
-  margin: 0 0 13px;
-  border-left-color: var(--warning);
-}
-
-.level-hint > span {
-  color: var(--warning);
-}
-
-.message-author {
-  margin-bottom: 5px;
-  color: var(--muted-ink);
-}
-
-.level-ending-message {
-  margin-top: 15px;
-}
-
-.level-ending-thought {
-  margin-top: 12px;
 }
 
 .level-replay-note {
@@ -919,24 +885,11 @@ button:focus-visible {
   letter-spacing: .06em;
 }
 
-.level-prompt {
-  margin-top: 15px;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.level-prompt span,
 .completed-level > div > span {
   color: var(--muted-ink);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: .08em;
-}
-
-.level-prompt strong {
-  font-size: 14px;
-  line-height: 1.5;
 }
 
 .level-choices {
@@ -972,26 +925,6 @@ button:focus-visible {
 .level-choice span {
   color: var(--muted-ink);
   font-size: 11px;
-}
-
-.level-feedback {
-  margin-top: 15px;
-  padding: 13px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--surface-raised);
-}
-
-.level-feedback > strong {
-  color: var(--accent);
-  font-size: 13px;
-}
-
-.level-feedback p {
-  margin: 9px 0 0;
-  color: var(--muted-ink);
-  font-size: 12px;
-  line-height: 1.55;
 }
 
 .task-manager-app {
@@ -1717,8 +1650,7 @@ button:focus-visible {
     font-size: 18px;
   }
 
-  .chat-header > span:nth-child(2),
-  .chat-date {
+  .chat-header > span:nth-child(2) {
     font-size: 13px;
   }
 

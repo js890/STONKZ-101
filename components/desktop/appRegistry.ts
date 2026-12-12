@@ -1,4 +1,4 @@
-import { Cpu, Landmark, Mail } from "lucide-react";
+import { Cpu, Diamond, Landmark, Mail } from "lucide-react";
 import type { AppId } from "./types";
 
 export const appRegistry = {
@@ -23,6 +23,13 @@ export const appRegistry = {
     icon: Cpu,
     color: "blue",
   },
+  "bank-vip": {
+    id: "bank-vip",
+    label: "BankyBankVIP",
+    title: "BankyBankVIP — Membership desk",
+    icon: Diamond,
+    color: "mint",
+  },
 } satisfies Record<
   AppId,
   {
@@ -34,4 +41,10 @@ export const appRegistry = {
   }
 >;
 
-export const apps = Object.values(appRegistry);
+export const apps = [
+  appRegistry.bank,
+  appRegistry.corddis,
+  appRegistry["task-manager"],
+];
+
+export const bankyBankVipApp = appRegistry["bank-vip"];

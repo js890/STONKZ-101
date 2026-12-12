@@ -1,4 +1,4 @@
-export type AppId = "bank" | "corddis" | "task-manager";
+export type AppId = "bank" | "corddis" | "task-manager" | "bank-vip";
 
 export type WindowState = {
   id: AppId;

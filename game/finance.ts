@@ -1,19 +1,16 @@
-import type { LevelAnswer } from "@/game/story";
-
 export function calculateBankBalance({
   inheritanceDollars,
   stolenDollars,
   theftRecorded,
-  firstLevelAnswer,
+  rewardRecorded,
 }: {
   inheritanceDollars: number;
   stolenDollars: number;
   theftRecorded: boolean;
-  firstLevelAnswer: LevelAnswer | null;
+  rewardRecorded: boolean;
 }): number {
   const theft = theftRecorded ? stolenDollars : 0;
-  const reward =
-    theftRecorded && firstLevelAnswer === "switch" ? stolenDollars * 2 : 0;
+  const reward = theftRecorded && rewardRecorded ? stolenDollars * 2 : 0;
 
   return inheritanceDollars - theft + reward;
 }

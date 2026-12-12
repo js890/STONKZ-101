@@ -8,6 +8,7 @@ import {
   type PointerEvent,
 } from "react";
 import { BankyBankApp } from "@/components/apps/BankyBankApp";
+import { BankyBankVipApp } from "@/components/apps/BankyBankVipApp";
 import { CorddisApp } from "@/components/apps/CorddisApp";
 import { TaskManagerApp } from "@/components/apps/TaskManagerApp";
 import { appRegistry } from "@/components/desktop/appRegistry";
@@ -53,12 +54,16 @@ export function AppWindow({
   bankTransactionTimes,
   levelStatus,
   dialogueLine,
+  endingLine,
   levelAnswer,
-  firstLevelAnswer,
   levelCompleted,
   isReplaying,
+  hackerOffline,
+  finalMessageDismissed,
   onStartLevel,
   onAdvanceDialogue,
+  onAdvanceEnding,
+  onDismissFinalMessage,
   onAnswerLevel,
   onReplayLevel,
 }: {
@@ -71,12 +76,16 @@ export function AppWindow({
   bankTransactionTimes: BankTransactionTimes;
   levelStatus: LevelStatus;
   dialogueLine: number;
+  endingLine: number;
   levelAnswer: LevelAnswer | null;
-  firstLevelAnswer: LevelAnswer | null;
   levelCompleted: boolean;
   isReplaying: boolean;
+  hackerOffline: boolean;
+  finalMessageDismissed: boolean;
   onStartLevel: () => void;
   onAdvanceDialogue: () => void;
+  onAdvanceEnding: () => void;
+  onDismissFinalMessage: () => void;
   onAnswerLevel: (answer: LevelAnswer) => void;
   onReplayLevel: () => void;
 }) {
@@ -205,12 +214,16 @@ export function AppWindow({
           bankTransactionTimes={bankTransactionTimes}
           levelStatus={levelStatus}
           dialogueLine={dialogueLine}
+          endingLine={endingLine}
           levelAnswer={levelAnswer}
-          firstLevelAnswer={firstLevelAnswer}
           levelCompleted={levelCompleted}
           isReplaying={isReplaying}
+          hackerOffline={hackerOffline}
+          finalMessageDismissed={finalMessageDismissed}
           onStartLevel={onStartLevel}
           onAdvanceDialogue={onAdvanceDialogue}
+          onAdvanceEnding={onAdvanceEnding}
+          onDismissFinalMessage={onDismissFinalMessage}
           onAnswerLevel={onAnswerLevel}
           onReplayLevel={onReplayLevel}
         />
@@ -230,12 +243,16 @@ function AppContent({
   bankTransactionTimes,
   levelStatus,
   dialogueLine,
+  endingLine,
   levelAnswer,
-  firstLevelAnswer,
   levelCompleted,
   isReplaying,
+  hackerOffline,
+  finalMessageDismissed,
   onStartLevel,
   onAdvanceDialogue,
+  onAdvanceEnding,
+  onDismissFinalMessage,
   onAnswerLevel,
   onReplayLevel,
 }: {
@@ -243,32 +260,36 @@ function AppContent({
   bankTransactionTimes: BankTransactionTimes;
   levelStatus: LevelStatus;
   dialogueLine: number;
+  endingLine: number;
   levelAnswer: LevelAnswer | null;
-  firstLevelAnswer: LevelAnswer | null;
   levelCompleted: boolean;
   isReplaying: boolean;
+  hackerOffline: boolean;
+  finalMessageDismissed: boolean;
   onStartLevel: () => void;
   onAdvanceDialogue: () => void;
+  onAdvanceEnding: () => void;
+  onDismissFinalMessage: () => void;
   onAnswerLevel: (answer: LevelAnswer) => void;
   onReplayLevel: () => void;
 }) {
   switch (id) {
     case "bank":
-      return (
-        <BankyBankApp
-          bankTransactionTimes={bankTransactionTimes}
-          firstLevelAnswer={firstLevelAnswer}
-        />
-      );
+      return <BankyBankApp bankTransactionTimes={bankTransactionTimes} />;
     case "corddis":
       return (
         <CorddisApp
           levelStatus={levelStatus}
           dialogueLine={dialogueLine}
+          endingLine={endingLine}
           levelAnswer={levelAnswer}
           isReplaying={isReplaying}
+          hackerOffline={hackerOffline}
+          finalMessageDismissed={finalMessageDismissed}
           onStartLevel={onStartLevel}
           onAdvanceDialogue={onAdvanceDialogue}
+          onAdvanceEnding={onAdvanceEnding}
+          onDismissFinalMessage={onDismissFinalMessage}
           onAnswerLevel={onAnswerLevel}
         />
       );
@@ -279,6 +300,8 @@ function AppContent({
           onReplayLevel={onReplayLevel}
         />
       );
+    case "bank-vip":
+      return <BankyBankVipApp />;
     default: {
       const exhaustive: never = id;
       return exhaustive;

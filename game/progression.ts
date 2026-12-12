@@ -21,6 +21,8 @@ export type GameProgression = {
   levelCompleted: boolean;
   isReplaying: boolean;
   bankyBankVipInstalled: boolean;
+  hackerOffline: boolean;
+  finalMessageDismissed: boolean;
 };
 
 export type ProgressionAction =
@@ -32,9 +34,11 @@ export type ProgressionAction =
   | { type: "ADVANCE_LEVEL_DIALOGUE"; dialogueCount: number }
   | {
       type: "ADVANCE_ENDING";
-      endingLineCount: number;
-      installBeforeLine: number;
+      endingBeatCount: number;
+      hackerOfflineBeforeNextBeat: boolean;
+      installBankyBankVipBeforeNextBeat: boolean;
     }
+  | { type: "DISMISS_FINAL_MESSAGE" }
   | { type: "ANSWER_LEVEL"; answer: LevelAnswer }
   | { type: "REPLAY_LEVEL" }
   | { type: "RESTART" };
@@ -51,6 +55,8 @@ export const initialGameProgression: GameProgression = {
   levelCompleted: false,
   isReplaying: false,
   bankyBankVipInstalled: false,
+  hackerOffline: false,
+  finalMessageDismissed: false,
 };
 
 export function progressionReducer(
@@ -107,7 +113,7 @@ export function progressionReducer(
 
     case "ADVANCE_ENDING": {
       if (state.stage !== "desktop" || state.levelStatus !== "complete") return state;
-      const lastLine = Math.max(0, action.endingLineCount - 1);
+      const lastLine = Math.max(0, action.endingBeatCount - 1);
       if (state.endingLine >= lastLine) return state;
 
       const endingLine = state.endingLine + 1;
@@ -116,9 +122,18 @@ export function progressionReducer(
         endingLine,
         bankyBankVipInstalled:
           state.bankyBankVipInstalled ||
-          endingLine >= action.installBeforeLine,
+          action.installBankyBankVipBeforeNextBeat,
+        hackerOffline:
+          state.hackerOffline || action.hackerOfflineBeforeNextBeat,
+        finalMessageDismissed: false,
       };
     }
+
+    case "DISMISS_FINAL_MESSAGE":
+      if (state.stage !== "desktop" || state.levelStatus !== "complete") {
+        return state;
+      }
+      return { ...state, finalMessageDismissed: true };
 
     case "ANSWER_LEVEL":
       if (state.stage !== "desktop" || state.levelStatus !== "active") return state;
@@ -126,6 +141,8 @@ export function progressionReducer(
         ...state,
         levelStatus: "complete",
         endingLine: 0,
+        hackerOffline: false,
+        finalMessageDismissed: false,
         levelAnswer: action.answer,
         firstLevelAnswer: state.isReplaying
           ? state.firstLevelAnswer
@@ -140,6 +157,8 @@ export function progressionReducer(
         levelStatus: "conversation",
         dialogueLine: 0,
         endingLine: 0,
+        hackerOffline: false,
+        finalMessageDismissed: false,
         levelAnswer: null,
         isReplaying: true,
       };

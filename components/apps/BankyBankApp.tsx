@@ -6,7 +6,7 @@ import {
   CircleHelp,
 } from "lucide-react";
 import { calculateBankBalance } from "@/game/finance";
-import { story, type LevelAnswer } from "@/game/story";
+import { story } from "@/game/story";
 import type { BankTransactionTimes } from "@/components/desktop/types";
 
 const money = new Intl.NumberFormat("en-US", {
@@ -17,18 +17,16 @@ const money = new Intl.NumberFormat("en-US", {
 
 export function BankyBankApp({
   bankTransactionTimes,
-  firstLevelAnswer,
 }: {
   bankTransactionTimes: BankTransactionTimes;
-  firstLevelAnswer: LevelAnswer | null;
 }) {
   const theftIsRecorded = bankTransactionTimes.theft !== "";
-  const theftWasRecovered = firstLevelAnswer === "switch";
+  const rewardIsRecorded = bankTransactionTimes.reward !== "";
   const balance = calculateBankBalance({
     inheritanceDollars: story.transaction.amount,
     stolenDollars: story.firstLevel.stolenAmount,
     theftRecorded: theftIsRecorded,
-    firstLevelAnswer,
+    rewardRecorded: rewardIsRecorded,
   });
 
   return (
@@ -60,7 +58,7 @@ export function BankyBankApp({
           </strong>
         </div>
       )}
-      {theftWasRecovered && (
+      {rewardIsRecorded && (
         <div className="transaction-row">
           <span className="transaction-icon"><ArrowDownLeft size={17} /></span>
           <span className="transaction-info">

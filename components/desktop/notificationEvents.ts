@@ -11,7 +11,7 @@ export const notificationEvents = {
   },
   firstLevelAvailable: {
     source: "CORDDIS",
-    title: "Level 1 is ready: The Door Problem",
+    title: "Level 01 is ready: The Door Problem",
     detail: "A new message · Click to open Corddis",
     target: "corddis",
   },

@@ -7,7 +7,21 @@ import type {
 } from "@/components/desktop/types";
 
 const SAVE_KEY = "stonkz-101-progress";
-const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
+
+type LegacyProgression = Omit<
+  GameProgression,
+  "hackerOffline" | "finalMessageDismissed"
+>;
+
+type LegacySavedGame = {
+  version: 1;
+  progression: LegacyProgression;
+  windows: WindowState[];
+  notifications: DesktopNotification[];
+  notificationOpen: boolean;
+  bankTransactionTimes: BankTransactionTimes;
+};
 
 export type SavedGame = {
   version: typeof SAVE_VERSION;
@@ -56,7 +70,48 @@ function isGameProgression(value: unknown): value is GameProgression {
     value.dialogueLine < story.firstLevel.dialogue.length &&
     isNonNegativeInteger(value.endingLine) &&
     value.endingLine <
-      story.firstLevel.endings.switch.innerMonologue.length &&
+      Math.max(
+        story.firstLevel.endings.stay.dialogue.length,
+        story.firstLevel.endings.switch.dialogue.length,
+      ) &&
+    (value.levelAnswer === null || isLevelAnswer(value.levelAnswer)) &&
+    (value.firstLevelAnswer === null ||
+      isLevelAnswer(value.firstLevelAnswer)) &&
+    typeof value.levelCompleted === "boolean" &&
+    typeof value.isReplaying === "boolean" &&
+    typeof value.bankyBankVipInstalled === "boolean" &&
+    typeof value.hackerOffline === "boolean" &&
+    typeof value.finalMessageDismissed === "boolean" &&
+    (value.levelStatus !== "complete" ||
+      (value.levelAnswer !== null && value.levelCompleted)) &&
+    (value.levelStatus === "complete" || value.levelAnswer === null)
+  );
+}
+
+function isLegacyProgression(value: unknown): value is LegacyProgression {
+  if (!isRecord(value)) return false;
+
+  const validLevelStatus = [
+    "locked",
+    "available",
+    "conversation",
+    "active",
+    "complete",
+  ].includes(String(value.levelStatus));
+  const validInheritanceStatus = [
+    "pending",
+    "active",
+    "complete",
+  ].includes(String(value.inheritanceStatus));
+
+  return (
+    value.stage === "desktop" &&
+    validInheritanceStatus &&
+    isNonNegativeInteger(value.inheritanceLine) &&
+    value.inheritanceLine < story.inheritance.length &&
+    validLevelStatus &&
+    isNonNegativeInteger(value.dialogueLine) &&
+    isNonNegativeInteger(value.endingLine) &&
     (value.levelAnswer === null || isLevelAnswer(value.levelAnswer)) &&
     (value.firstLevelAnswer === null ||
       isLevelAnswer(value.firstLevelAnswer)) &&
@@ -117,6 +172,47 @@ function isSavedGame(value: unknown): value is SavedGame {
   );
 }
 
+function isLegacySavedGame(value: unknown): value is LegacySavedGame {
+  return (
+    isRecord(value) &&
+    value.version === 1 &&
+    isLegacyProgression(value.progression) &&
+    Array.isArray(value.windows) &&
+    value.windows.every(isWindowState) &&
+    Array.isArray(value.notifications) &&
+    value.notifications.every(isNotification) &&
+    typeof value.notificationOpen === "boolean" &&
+    isBankTransactionTimes(value.bankTransactionTimes)
+  );
+}
+
+function migrateLegacySave(legacy: LegacySavedGame): SavedGame {
+  const wasInLevelConversation =
+    legacy.progression.levelStatus === "conversation" ||
+    legacy.progression.levelStatus === "active";
+  const progression: GameProgression = {
+    ...legacy.progression,
+    levelStatus:
+      legacy.progression.levelStatus === "active"
+        ? "conversation"
+        : legacy.progression.levelStatus,
+    dialogueLine: wasInLevelConversation
+      ? 0
+      : legacy.progression.levelStatus === "complete"
+        ? story.firstLevel.dialogue.length - 1
+        : legacy.progression.dialogueLine,
+    endingLine: 0,
+    hackerOffline: false,
+    finalMessageDismissed: false,
+  };
+
+  return {
+    ...legacy,
+    version: SAVE_VERSION,
+    progression,
+  };
+}
+
 export function loadSavedGame(): SavedGame | null {
   const serialized = window.localStorage.getItem(SAVE_KEY);
   if (serialized === null) return null;
@@ -129,10 +225,13 @@ export function loadSavedGame(): SavedGame | null {
     throw new Error(`Saved progress is not valid JSON.${detail}`);
   }
 
+  if (isLegacySavedGame(parsed)) {
+    return migrateLegacySave(parsed);
+  }
+
   if (!isSavedGame(parsed)) {
     throw new Error("Saved progress is invalid or uses an unsupported version.");
   }
-
   return parsed;
 }
 
