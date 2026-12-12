@@ -5,6 +5,11 @@ import {
   initialGameProgression,
   progressionReducer,
 } from "@/game/progression";
+import {
+  loadSavedGame,
+  saveGame,
+  type SavedGame,
+} from "@/game/persistence";
 import { story, type LevelAnswer } from "@/game/story";
 import { formatComputerDate, formatComputerTime, formatComputerTimestamp } from "./formatters";
 import { notificationEvents } from "./notificationEvents";
@@ -30,10 +35,24 @@ export function useDesktopSession() {
   const [notificationOpen, setNotificationOpen] = useState(true);
   const [notifications, setNotifications] = useState<DesktopNotification[]>([]);
   const nextNotificationId = useRef(0);
+  const [savedGame, setSavedGame] = useState<SavedGame | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveReady, setSaveReady] = useState(false);
   const [clock, setClock] = useState("");
   const [dateLabel, setDateLabel] = useState("");
   const [bankTransactionTimes, setBankTransactionTimes] =
     useState<BankTransactionTimes>(emptyBankTransactionTimes);
+
+  useEffect(() => {
+    try {
+      setSavedGame(loadSavedGame());
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      setSaveError(`Could not load local progress: ${detail}`);
+    } finally {
+      setSaveReady(true);
+    }
+  }, []);
 
   const addNotification = useCallback(
     (notification: Omit<DesktopNotification, "id">) => {
@@ -83,6 +102,35 @@ export function useDesktopSession() {
     }
   }, [launch, progression.inheritanceStatus, progression.stage]);
 
+  useEffect(() => {
+    if (!saveReady || progression.stage !== "desktop") return;
+
+    const snapshot: SavedGame = {
+      version: 1,
+      progression,
+      windows,
+      notifications,
+      notificationOpen,
+      bankTransactionTimes,
+    };
+
+    try {
+      saveGame(snapshot);
+      setSavedGame(snapshot);
+      setSaveError(null);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      setSaveError(`Could not save local progress: ${detail}`);
+    }
+  }, [
+    bankTransactionTimes,
+    notifications,
+    notificationOpen,
+    progression,
+    saveReady,
+    windows,
+  ]);
+
   const focus = useCallback((id: AppId) => {
     setWindows((current) => {
       const topOrder = current.reduce((top, item) => Math.max(top, item.order), 0);
@@ -125,18 +173,22 @@ export function useDesktopSession() {
   );
 
   const advanceInheritance = useCallback(() => {
+    const recordsTheft =
+      progression.inheritanceLine === story.theftAfterInheritanceLine;
     const completesInheritance =
       progression.inheritanceLine === story.inheritance.length - 1;
     dispatchProgression({
       type: "ADVANCE_INHERITANCE",
       lineCount: story.inheritance.length,
     });
-    if (completesInheritance) {
-      addNotification(notificationEvents.firstLevelAvailable);
+    if (recordsTheft) {
       setBankTransactionTimes((times) => ({
         ...times,
         theft: formatComputerTimestamp(new Date()),
       }));
+    }
+    if (completesInheritance) {
+      addNotification(notificationEvents.firstLevelAvailable);
       setNotificationOpen(true);
     }
   }, [addNotification, progression.inheritanceLine]);
@@ -150,6 +202,24 @@ export function useDesktopSession() {
     dispatchProgression({ type: "START" });
   }, [addNotification]);
 
+  const continueGame = useCallback(() => {
+    if (!savedGame) return;
+
+    setWindows(savedGame.windows);
+    setNotifications(savedGame.notifications);
+    setNotificationOpen(savedGame.notificationOpen);
+    setBankTransactionTimes(savedGame.bankTransactionTimes);
+    nextNotificationId.current =
+      savedGame.notifications.reduce(
+        (highestId, notification) => Math.max(highestId, notification.id),
+        -1,
+      ) + 1;
+    dispatchProgression({
+      type: "RESTORE",
+      progression: savedGame.progression,
+    });
+  }, [savedGame]);
+
   const startLevel = useCallback(() => {
     dispatchProgression({ type: "START_LEVEL" });
   }, []);
@@ -158,6 +228,15 @@ export function useDesktopSession() {
     dispatchProgression({
       type: "ADVANCE_LEVEL_DIALOGUE",
       dialogueCount: story.firstLevel.dialogue.length,
+    });
+  }, []);
+
+  const advanceEnding = useCallback(() => {
+    dispatchProgression({
+      type: "ADVANCE_ENDING",
+      endingLineCount:
+        story.firstLevel.endings.switch.innerMonologue.length,
+      installBeforeLine: story.firstLevel.bankyBankVipInstallLine,
     });
   }, []);
 
@@ -198,6 +277,8 @@ export function useDesktopSession() {
 
   return {
     progression,
+    hasSavedGame: savedGame !== null,
+    saveError,
     windows,
     visibleWindows,
     notifications,
@@ -212,8 +293,10 @@ export function useDesktopSession() {
     openNotification,
     advanceInheritance,
     startSystem,
+    continueGame,
     startLevel,
     advanceLevelDialogue,
+    advanceEnding,
     answerLevel,
     replayLevel,
     toggleNotificationCenter,

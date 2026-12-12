@@ -257,7 +257,6 @@ function AppContent({
       return (
         <BankyBankApp
           bankTransactionTimes={bankTransactionTimes}
-          levelStatus={levelStatus}
           firstLevelAnswer={firstLevelAnswer}
         />
       );

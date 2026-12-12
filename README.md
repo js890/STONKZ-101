@@ -19,6 +19,7 @@ Open [http://localhost:3000](http://localhost:3000). Use `npm run typecheck` and
 - **`components/desktop/`** contains the desktop app catalog, notification center, notification event copy, display formatters, and `useDesktopSession`, which owns window, notification, clock, and game-event coordination.
 - **`components/Applications.tsx`** provides the shared draggable window shell and routes each app to its focused view.
 - **`components/apps/`** contains the BankyBank, Corddis, and Task Manager interfaces.
+- **`game/persistence.ts`** validates and stores versioned game saves in browser storage.
 - **`game/story.ts`** contains the inheritance monologue, transaction details, and dialogue-driven first level.
 - **`game/progression.ts`** controls the linear inheritance, level, and replay states.
 - **`game/finance.ts`** contains the pure bank-balance calculation.
@@ -39,4 +40,5 @@ minimized and closed.
 
 Actionable notifications stay in the notification center until clicked
 and open the relevant app. The first level completion adds a Task Manager
-notification so completed levels are easy to replay.
+notification so completed levels are easy to replay. Game progress is saved
+locally; returning players can continue from the title screen.

@@ -189,6 +189,23 @@ button:focus-visible {
   letter-spacing: .025em;
 }
 
+.save-error {
+  color: var(--warning);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.save-error-boot {
+  max-width: min(940px, 100%);
+  text-align: center;
+}
+
+.desktop-topbar .save-error {
+  max-width: 55%;
+  margin-left: auto;
+  text-align: right;
+}
+
 .window-titlebar {
   min-height: 47px;
   padding: 0 17px;
@@ -326,6 +343,14 @@ button:focus-visible {
   background: var(--surface-raised);
   color: var(--ink);
   outline: none;
+}
+
+.installed-app-icon,
+.installed-app-icon:hover {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted-ink);
+  cursor: default;
 }
 
 .app-icon {
@@ -1169,6 +1194,14 @@ button:focus-visible {
   transform: translateX(-50%);
 }
 
+.story-bar.hacker-thought {
+  border-left: 3px solid var(--danger);
+}
+
+.story-bar.hacker-thought .story-label {
+  color: var(--danger);
+}
+
 .story-label {
   display: flex;
   align-items: center;
@@ -1191,6 +1224,7 @@ button:focus-visible {
   color: var(--ink);
   font-size: 15px;
   line-height: 1.5;
+  white-space: pre-line;
 }
 
 .story-next {

@@ -6,7 +6,6 @@ import {
   CircleHelp,
 } from "lucide-react";
 import { calculateBankBalance } from "@/game/finance";
-import type { LevelStatus } from "@/game/progression";
 import { story, type LevelAnswer } from "@/game/story";
 import type { BankTransactionTimes } from "@/components/desktop/types";
 
@@ -18,14 +17,12 @@ const money = new Intl.NumberFormat("en-US", {
 
 export function BankyBankApp({
   bankTransactionTimes,
-  levelStatus,
   firstLevelAnswer,
 }: {
   bankTransactionTimes: BankTransactionTimes;
-  levelStatus: LevelStatus;
   firstLevelAnswer: LevelAnswer | null;
 }) {
-  const theftIsRecorded = levelStatus !== "locked";
+  const theftIsRecorded = bankTransactionTimes.theft !== "";
   const theftWasRecovered = firstLevelAnswer === "switch";
   const balance = calculateBankBalance({
     inheritanceDollars: story.transaction.amount,

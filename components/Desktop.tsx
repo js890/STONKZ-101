@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ChevronRight, Power } from "lucide-react";
+import { Bell, ChevronRight, Diamond, Power } from "lucide-react";
 import Image from "next/image";
 import { AppWindow } from "@/components/Applications";
 import { apps, appRegistry } from "@/components/desktop/appRegistry";
@@ -21,6 +21,23 @@ export function Desktop() {
     dateLabel,
     bankTransactionTimes,
   } = session;
+  const endingMonologue = progression.levelAnswer
+    ? story.firstLevel.endings[progression.levelAnswer].innerMonologue
+    : null;
+  const endingMonologueText = endingMonologue?.[progression.endingLine];
+  const activeBeat = story.firstLevel.dialogue[progression.dialogueLine];
+  const currentMonologue =
+    progression.levelStatus === "conversation" &&
+    activeBeat?.kind === "thought"
+      ? activeBeat
+      : progression.levelStatus === "active"
+        ? { speaker: "student" as const, text: story.firstLevel.hint }
+        : progression.levelStatus === "complete" && endingMonologueText
+          ? {
+              speaker: "student" as const,
+              text: endingMonologueText,
+            }
+          : null;
 
   if (progression.stage === "boot") {
     return (
@@ -36,8 +53,16 @@ export function Desktop() {
             <h1>STONKZ <span>101</span></h1>
             <p className="boot-subtitle">A Million-Dollar Education</p>
           </div>
-          <button className="start-button" onClick={session.startSystem}>
-            START SYSTEM <ChevronRight size={17} strokeWidth={2.5} />
+          <button
+            className="start-button"
+            onClick={
+              session.hasSavedGame
+                ? session.continueGame
+                : session.startSystem
+            }
+          >
+            {session.hasSavedGame ? "CONTINUE" : "START SYSTEM"}
+            <ChevronRight size={17} strokeWidth={2.5} />
           </button>
           <div className="boot-bottomline">
             <span>VERSION 1.0.0 · BUILD: QUESTIONABLE</span>
@@ -45,6 +70,11 @@ export function Desktop() {
           </div>
         </div>
         <p className="boot-caption">A suspiciously normal day begins...</p>
+        {session.saveError && (
+          <p className="save-error save-error-boot" role="alert">
+            {session.saveError}
+          </p>
+        )}
       </main>
     );
   }
@@ -59,6 +89,11 @@ export function Desktop() {
             <span className="brand-divider">/</span>
             <span>PERSONAL SYSTEM</span>
           </div>
+          {session.saveError && (
+            <span className="save-error" role="alert">
+              {session.saveError}
+            </span>
+          )}
         </div>
 
         <div className="desktop-icons" aria-label="Desktop applications">
@@ -68,6 +103,18 @@ export function Desktop() {
               <span>{label}</span>
             </button>
           ))}
+          {progression.bankyBankVipInstalled && (
+            <div
+              className="desktop-icon installed-app-icon"
+              role="img"
+              aria-label="BankyBankVIP application installed"
+            >
+              <span className="app-icon mint" aria-hidden="true">
+                <Diamond size={22} strokeWidth={1.8} />
+              </span>
+              <span>BankyBankVIP</span>
+            </div>
+          )}
         </div>
 
         {visibleWindows.map((appWindow) => (
@@ -95,7 +142,7 @@ export function Desktop() {
 
         {progression.inheritanceStatus === "active" && (
           <div className="story-bar" role="status" aria-live="polite">
-            <div className="story-label">Thinking: <span>INHERITANCE</span></div>
+            <div className="story-label">INNER MONOLOGUE <span>LEVEL 01</span></div>
             <p>{story.inheritance[progression.inheritanceLine]}</p>
             {progression.inheritanceLine < story.inheritance.length - 1 ? (
               <button
@@ -113,6 +160,32 @@ export function Desktop() {
                 GOT IT <ChevronRight size={14} />
               </button>
             )}
+          </div>
+        )}
+
+        {progression.inheritanceStatus !== "active" && currentMonologue && (
+          <div
+            className={`story-bar${currentMonologue.speaker === "hacker" ? " hacker-thought" : ""}`}
+            role="status"
+            aria-live="polite"
+          >
+            <div className="story-label">
+              {currentMonologue.speaker === "hacker"
+                ? "HACKER'S INNER MONOLOGUE"
+                : "INNER MONOLOGUE"}
+              <span>LEVEL 01</span>
+            </div>
+            <p>{currentMonologue.text}</p>
+            {progression.levelStatus === "complete" &&
+              progression.endingLine < (endingMonologue?.length ?? 0) - 1 && (
+                <button
+                  className="story-next"
+                  onClick={session.advanceEnding}
+                  aria-label="Continue inner monologue"
+                >
+                  NEXT <ChevronRight size={15} />
+                </button>
+              )}
           </div>
         )}
 

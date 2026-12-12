@@ -15,18 +15,26 @@ export type GameProgression = {
   inheritanceLine: number;
   levelStatus: LevelStatus;
   dialogueLine: number;
+  endingLine: number;
   levelAnswer: LevelAnswer | null;
   firstLevelAnswer: LevelAnswer | null;
   levelCompleted: boolean;
   isReplaying: boolean;
+  bankyBankVipInstalled: boolean;
 };
 
 export type ProgressionAction =
   | { type: "START" }
+  | { type: "RESTORE"; progression: GameProgression }
   | { type: "OPEN_INHERITANCE" }
   | { type: "ADVANCE_INHERITANCE"; lineCount: number }
   | { type: "START_LEVEL" }
   | { type: "ADVANCE_LEVEL_DIALOGUE"; dialogueCount: number }
+  | {
+      type: "ADVANCE_ENDING";
+      endingLineCount: number;
+      installBeforeLine: number;
+    }
   | { type: "ANSWER_LEVEL"; answer: LevelAnswer }
   | { type: "REPLAY_LEVEL" }
   | { type: "RESTART" };
@@ -37,10 +45,12 @@ export const initialGameProgression: GameProgression = {
   inheritanceLine: 0,
   levelStatus: "locked",
   dialogueLine: 0,
+  endingLine: 0,
   levelAnswer: null,
   firstLevelAnswer: null,
   levelCompleted: false,
   isReplaying: false,
+  bankyBankVipInstalled: false,
 };
 
 export function progressionReducer(
@@ -51,6 +61,12 @@ export function progressionReducer(
     case "START":
       if (state.stage !== "boot") return state;
       return { ...state, stage: "desktop" };
+
+    case "RESTORE":
+      if (state.stage !== "boot" || action.progression.stage !== "desktop") {
+        return state;
+      }
+      return action.progression;
 
     case "OPEN_INHERITANCE":
       if (state.stage !== "desktop" || state.inheritanceStatus !== "pending") return state;
@@ -75,6 +91,7 @@ export function progressionReducer(
         ...state,
         levelStatus: "conversation",
         dialogueLine: 0,
+        endingLine: 0,
         levelAnswer: null,
         isReplaying: false,
       };
@@ -88,11 +105,27 @@ export function progressionReducer(
       return { ...state, dialogueLine: state.dialogueLine + 1 };
     }
 
+    case "ADVANCE_ENDING": {
+      if (state.stage !== "desktop" || state.levelStatus !== "complete") return state;
+      const lastLine = Math.max(0, action.endingLineCount - 1);
+      if (state.endingLine >= lastLine) return state;
+
+      const endingLine = state.endingLine + 1;
+      return {
+        ...state,
+        endingLine,
+        bankyBankVipInstalled:
+          state.bankyBankVipInstalled ||
+          endingLine >= action.installBeforeLine,
+      };
+    }
+
     case "ANSWER_LEVEL":
       if (state.stage !== "desktop" || state.levelStatus !== "active") return state;
       return {
         ...state,
         levelStatus: "complete",
+        endingLine: 0,
         levelAnswer: action.answer,
         firstLevelAnswer: state.isReplaying
           ? state.firstLevelAnswer
@@ -106,6 +139,7 @@ export function progressionReducer(
         ...state,
         levelStatus: "conversation",
         dialogueLine: 0,
+        endingLine: 0,
         levelAnswer: null,
         isReplaying: true,
       };
