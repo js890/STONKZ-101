@@ -45,6 +45,7 @@ const emptyBankTransactionTimes: BankTransactionTimes = {
   inheritance: "",
   theft: "",
   reward: "",
+  vipInvestment: "",
   quantReward: "",
 };
 
@@ -346,11 +347,25 @@ export function useDesktopSession() {
   const submitVipPortfolio = useCallback(() => {
     const evaluation = evaluateVipPortfolio(progression.level2Allocations);
     if (!evaluation.isComplete) return;
+    if (
+      !progression.level2Replaying &&
+      bankTransactionTimes.vipInvestment === ""
+    ) {
+      setBankTransactionTimes((times) => ({
+        ...times,
+        vipInvestment: formatComputerTimestamp(new Date()),
+      }));
+    }
     dispatchProgression({
       type: "SUBMIT_VIP_PORTFOLIO",
       tier: evaluation.tier,
+      investedDollars: evaluation.totalAllocatedDollars,
     });
-  }, [progression.level2Allocations]);
+  }, [
+    bankTransactionTimes.vipInvestment,
+    progression.level2Allocations,
+    progression.level2Replaying,
+  ]);
 
   const advanceLevel2Debrief = useCallback(() => {
     if (!progression.level2Tier) return;
@@ -484,19 +499,6 @@ export function useDesktopSession() {
     progression.level3Replaying,
   ]);
 
-  const dismissLevel3Final = useCallback(() => {
-    const isFirstFinish =
-      !progression.level3Replaying && !progression.level3FinalDismissed;
-    dispatchProgression({ type: "DISMISS_LEVEL3_FINAL" });
-    if (isFirstFinish) {
-      addNotification(notificationEvents.thirdLevelCompleted);
-    }
-  }, [
-    addNotification,
-    progression.level3FinalDismissed,
-    progression.level3Replaying,
-  ]);
-
   const replayLevel = useCallback(
     (level: LevelId = 1) => {
       dispatchProgression({ type: "REPLAY_LEVEL", level });
@@ -564,7 +566,6 @@ export function useDesktopSession() {
     answerLevel3Module3,
     nextLevel3Module3,
     advanceLevel3Outro,
-    dismissLevel3Final,
     replayLevel,
     toggleNotificationCenter,
     restartSystem,

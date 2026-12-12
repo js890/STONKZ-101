@@ -54,22 +54,31 @@ function getLiveAdvisorRemark(
 ): string {
   const total = VIP_BUDGET_DOLLARS - remainingDollars;
   if (total === 0) {
-    return "Your Majesty's velvet shopping cart awaits! Tap +$10k or a preset to begin.";
+    return "Your Majesty's real $100,000 from BankyBank awaits! Spread it across multiple asset classes — never one lonely basket!";
   }
+  const activeCount = VIP_ASSETS.filter(
+    (asset) => (allocations[asset.id] ?? 0) > 0,
+  ).length;
   const cryptoShare = (allocations.moontoast ?? 0) / total;
   if (cryptoShare >= 0.5) {
-    return "Bold! Statistically terrifying, yet exquisitely bold! Have you considered a nice calm bond, perhaps?";
+    return "Horrors! Putting that much real BankyBank cash into MoonToast Coin is statistically terrifying! Please add steady bonds and a broad index ETF!";
+  }
+  if (activeCount === 1 && remainingDollars === 0) {
+    return "All $100,000 in ONE asset?! My monocle just cracked! Please diversify across sectors and asset classes before transferring real funds!";
   }
   if (remainingDollars > 0) {
-    return `Exquisite taste! Still ${money.format(remainingDollars)} left in your royal boutique allowance.`;
+    return `Coming together nicely! Allocate the remaining ${money.format(remainingDollars)} from BankyBank — aim for a blend of stocks, index ETF, and bonds.`;
+  }
+  if ((allocations.gov_bond ?? 0) === 0) {
+    return "All-equity boldness! Yet without steady Treasury bonds, who cushions your portfolio during a sharp recession?";
   }
   if (score >= 72) {
-    return "Pure fiscal poetry! Diversified across sectors, asset classes, and policy climates.";
+    return "Pure fiscal poetry! Real capital diversified across sectors, asset classes, and policy climates.";
   }
   if (score >= 45) {
-    return "A refined selection! Test it across Boom, Downturn, and Rate Hike scenarios below.";
+    return "A respectable mix! Compare all three 1-year market projections below — a little extra balance can smooth downturns further.";
   }
-  return "Concentrated and daring! Watch closely how a single sector behaves in the Downturn stress test.";
+  return "Still fairly concentrated! Look closely at the Downturn stress test below — diversifying across asset classes softens that drop.";
 }
 
 function VipChatBeat({
@@ -274,13 +283,72 @@ export function BankyBankVipApp({
               <div className="vip-boutique-head">
                 <div>
                   <span className="app-eyebrow">
-                    CURATED ASSET BOUTIQUE · $100K ALLOCATION
+                    CURATED ASSET BOUTIQUE · $100K FROM BANKYBANK
                   </span>
-                  <h3>Build Your Simulated Portfolio</h3>
+                  <h3>Invest $100,000 From Your Account</h3>
+                  <p className="vip-real-money-note">
+                    Real transfer: confirming debits $100,000.00 from your
+                    BankyBank checking balance into these holdings.
+                  </p>
                 </div>
                 <div className="vip-budget-pill">
-                  <span>REMAINING</span>
+                  <span>TO ALLOCATE</span>
                   <strong>{money.format(evaluation.remainingDollars)}</strong>
+                </div>
+              </div>
+
+              <div className="vip-mix-bar-wrap" aria-label="Portfolio class breakdown">
+                <div className="vip-mix-bar">
+                  {evaluation.classBreakdownPct.stocks > 0 && (
+                    <div
+                      className="vip-seg-stocks"
+                      style={{
+                        width: `${(evaluation.classBreakdownPct.stocks * evaluation.totalAllocatedDollars) / VIP_BUDGET_DOLLARS}%`,
+                      }}
+                    />
+                  )}
+                  {evaluation.classBreakdownPct.index > 0 && (
+                    <div
+                      className="vip-seg-index"
+                      style={{
+                        width: `${(evaluation.classBreakdownPct.index * evaluation.totalAllocatedDollars) / VIP_BUDGET_DOLLARS}%`,
+                      }}
+                    />
+                  )}
+                  {evaluation.classBreakdownPct.bonds > 0 && (
+                    <div
+                      className="vip-seg-bonds"
+                      style={{
+                        width: `${(evaluation.classBreakdownPct.bonds * evaluation.totalAllocatedDollars) / VIP_BUDGET_DOLLARS}%`,
+                      }}
+                    />
+                  )}
+                  {evaluation.classBreakdownPct.crypto > 0 && (
+                    <div
+                      className="vip-seg-crypto"
+                      style={{
+                        width: `${(evaluation.classBreakdownPct.crypto * evaluation.totalAllocatedDollars) / VIP_BUDGET_DOLLARS}%`,
+                      }}
+                    />
+                  )}
+                </div>
+                <div className="vip-mix-legend">
+                  <span>
+                    <i className="vip-seg-stocks" /> Stocks{" "}
+                    {evaluation.classBreakdownPct.stocks}%
+                  </span>
+                  <span>
+                    <i className="vip-seg-index" /> Index ETF{" "}
+                    {evaluation.classBreakdownPct.index}%
+                  </span>
+                  <span>
+                    <i className="vip-seg-bonds" /> Bonds{" "}
+                    {evaluation.classBreakdownPct.bonds}%
+                  </span>
+                  <span>
+                    <i className="vip-seg-crypto" /> Crypto{" "}
+                    {evaluation.classBreakdownPct.crypto}%
+                  </span>
                 </div>
               </div>
 
@@ -422,7 +490,7 @@ export function BankyBankVipApp({
                     <div>
                       <span>{SCENARIO_META[activeScenario].summary}</span>
                       <strong>
-                        1-Year Simulated Value:{" "}
+                        Projected 1-Year Portfolio Value:{" "}
                         {money.format(scenarioOutcome.endingDollars)}
                       </strong>
                     </div>
@@ -459,8 +527,8 @@ export function BankyBankVipApp({
                   onClick={onSubmitPortfolio}
                 >
                   {evaluation.isComplete
-                    ? "CONFIRM VIP ALLOCATION"
-                    : `ALLOCATE ${money.format(evaluation.remainingDollars)} MORE TO CONFIRM`}
+                    ? "INVEST $100,000 FROM BANKYBANK"
+                    : `ALLOCATE ${money.format(evaluation.remainingDollars)} MORE TO INVEST`}
                   <ChevronRight size={16} />
                 </button>
               </div>

@@ -180,7 +180,12 @@ const probabilityExplanation: LevelEndingBeat[] = [
   {
     kind: "message",
     speaker: "hacker",
-    text: "Once we account for the fact that I actually opened door 3, that means door 1 had a 1/3 chance of containing your money, while door 2 had a 2/3 chance!",
+    text: "Notice that 1/3 is twice as big as 1/6! Out of those remaining chances (1/6 + 1/3 = 1/2), Door 2 carries two-thirds of the probability while Door 1 carries only one-third.",
+  },
+  {
+    kind: "message",
+    speaker: "hacker",
+    text: "Or think of it even more simply: 2 out of 3 times your first pick is wrong — and whenever it's wrong, I'm forced to open the ONLY other empty door, leaving the $100 behind Door 2!",
   },
 ];
 
@@ -854,7 +859,17 @@ export const story = {
       {
         kind: "message",
         speaker: "advisor",
-        text: "I have unlocked our Curated Asset Boutique right inside this very app! Please, take $100,000 of simulated VIP allocation and go shopping!",
+        text: "I have unlocked our Curated Asset Boutique right inside this very app! We are going to invest $100,000 of your real BankyBank inheritance immediately — no pretend play-money here!",
+      },
+      {
+        kind: "message",
+        speaker: "advisor",
+        text: "Hear my solemn concierge plea: DO NOT toss all $100,000 into a single flashy stock or speculative coin! Spread your money across distinct asset classes and industries so one bad headline can never wreck your fortune.",
+      },
+      {
+        kind: "thought",
+        speaker: "student",
+        text: "Wait — real $100,000 straight out of my BankyBank checking account? Okay, suddenly I'm paying very close attention to what each asset actually does.",
       },
     ] satisfies LevelDialogueBeat[],
     debriefByTier: {
@@ -862,7 +877,7 @@ export const story = {
         {
           kind: "message",
           speaker: "advisor",
-          text: "Brava! Magnifique! A textbook display of cross-asset grace! Your blend of equities, index exposure, and steady bonds weathered storms without surrendering growth.",
+          text: "Brava! Magnifique! Your $100,000.00 transfer from BankyBank has settled into a textbook display of cross-asset grace! Blending equities, broad index exposure, and steady bonds cushions storms without surrendering growth.",
         },
         {
           kind: "message",
@@ -874,36 +889,36 @@ export const story = {
         {
           kind: "message",
           speaker: "advisor",
-          text: "A respectable start, Your Grace! You spread across more than one corner of the market, though adding extra balance between defensive bonds and broad index funds would smooth out downturns even further.",
+          text: "Your $100,000.00 transfer from BankyBank is complete! You spread across more than one corner of the market, though adding extra balance between steady bonds and broad index funds would smooth out downturns even further.",
         },
         {
           kind: "message",
           speaker: "advisor",
-          text: "With a patient 5-to-10 year wealth horizon, compounding shall gently do its work!",
+          text: "With a patient 5-to-10 year wealth horizon, compounding shall gently do its work — and remember, diversification is your finest umbrella!",
         },
       ],
       concentrated: [
         {
           kind: "message",
           speaker: "advisor",
-          text: "Oh my! Boldly concentrated in a single lane, Your Majesty! When one sector catches a cold from a downturn or policy shift, the entire portfolio sneezes.",
+          text: "Oh my! Your real $100,000.00 from BankyBank just went heavily into a single lane, Your Majesty! As your concierge, I beg you to remember: when one sector catches a cold from a downturn or policy shift, an undiversified portfolio catches pneumonia!",
         },
         {
           kind: "message",
           speaker: "advisor",
-          text: "Even so, we Platinum concierges recommend waiting out a 5-to-10 year wealth horizon with a stiff upper lip!",
+          text: "Even so, we Platinum concierges recommend waiting out a 5-to-10 year wealth horizon with a stiff upper lip — and perhaps testing a broader mix in Task Manager later!",
         },
       ],
       yolo: [
         {
           kind: "message",
           speaker: "advisor",
-          text: "GASP! Forgive me — I nearly dropped my porcelain teacup! Putting that much into speculative MoonToast Coin is statistically terrifying... yet I am contractually obliged to call it visionary!",
+          text: "GASP! Forgive me — I nearly fainted into the marble fountain! Putting that much real BankyBank cash into speculative MoonToast Coin is statistically terrifying... and violates every diversification bone in my velvet-suited body!",
         },
         {
           kind: "message",
           speaker: "advisor",
-          text: "Please buckle in for a thrilling, deeply unsettling 5-to-10 year wealth horizon!",
+          text: "Please buckle in for a thrilling, deeply unsettling 5-to-10 year wealth horizon — and may the regulatory gods have mercy on us!",
         },
       ],
     } satisfies Record<DiversificationTier, LevelDialogueBeat[]>,
@@ -1017,26 +1032,57 @@ export const story = {
       {
         kind: "message",
         speaker: "hacker",
-        text: "Three real-money Quant Bounties stand between you and Junior Quant status: Expected Value after fees, Volatility Drag, and Position Sizing with the Kelly Criterion.",
+        text: "Don't worry if you've never touched 'quant finance' before. It just means using clear arithmetic and probability instead of gut feelings or social-media hype.",
       },
       {
         kind: "message",
         speaker: "hacker",
-        text: "Use the interactive math tools in each panel. No gut feelings. Show me the edge.",
+        text: "You've got three real-money Quant Bounties ahead of you — and yes, your wins and penalties settle straight into your BankyBank balance!",
+      },
+      {
+        kind: "message",
+        speaker: "student",
+        text: "Wait — what kind of puzzles are we talking about? I haven't even taken a finance class yet.",
+      },
+      {
+        kind: "message",
+        speaker: "hacker",
+        text: "No finance degree needed! I'll give you the plain-English rules for each one: (1) spotting hidden fees on a ticket price, (2) seeing how wild swings shrink growing money, and (3) choosing how big a bet to place without going broke.",
+      },
+      {
+        kind: "thought",
+        speaker: "student",
+        text: "Okay. Step-by-step arithmetic, real BankyBank cash on the line, and no free hints. Let's do this carefully.",
       },
     ] satisfies LevelDialogueBeat[],
     module1: {
       badge: "BOUNTY 01 · EXPECTED VALUE & FEES",
       title: "The Mispriced Contract Trap",
       explanation:
-        "In quant trading, Expected Value (EV) measures average profit per trade: EV = (Probability × Payout) − Price − Fees. A contract can look cheap before fees and still lose money after transaction costs!",
+        "A YES/NO prediction ticket pays $1.00 if the event happens and $0.00 if it doesn't. To know if a ticket is a good deal, find its average payout first — then subtract BOTH the ticket price and the trading fee!",
+      lessonSteps: [
+        "1. Average Payout (Fair Value): Imagine buying 100 tickets. If the chance of YES is 40%, you win about 40 times × $1.00 = $40.00 total, or $0.40 per ticket. Formula: (Chance %) × $1.00.",
+        "2. Profit Before Fees (Gross EV): Subtract the ticket's price from that average payout: Fair Value − Price.",
+        "3. Profit After Fees (Net EV): Every trade also charges a platform fee. Subtract it! Net Profit = Fair Value − Price − Fee.",
+      ],
+      workedExample: {
+        title: "Worked Example · 'Sunny Day in Marsville'",
+        inputs: "Chance: 40% · Payout if YES: $1.00 · Price: $0.30 · Fee: $0.04",
+        steps: [
+          "Fair Value = 40% × $1.00 = $0.40 (40¢)",
+          "Before Fee = $0.40 − $0.30 = +$0.10 (+10¢)",
+          "After Fee = +$0.10 − $0.04 = +$0.06 (+6¢ per ticket profit!)",
+        ],
+      },
       prompt:
-        "Inspect all three prediction contracts in the EV Calculator below. Pick the ONLY contract with a positive Net EV after fees (+$250 bounty).",
+        "Do the math on all three contracts below. Pick the ONLY contract that still makes money on average after subtracting both its price AND its fee (+$250 bounty).",
+      takeaway:
+        "A bargain price before fees can easily turn into a guaranteed average loser once transaction costs are subtracted. Always calculate Net EV = (Chance × Payout) − Price − Fee.",
       feedback: {
         server_uptime: {
           correct: true,
           hacker:
-            "Bingo! +$0.09 Net EV per share after the $0.03 fee. You spotted that Hackerville Rain looked like a +$0.05 bargain until the $0.08 fee flipped it to -$0.03!",
+            "Bingo! +$0.09 Net EV per ticket after the $0.03 fee. You spotted that Hackerville Rain looked like a +$0.05 bargain until the $0.08 fee flipped it to -$0.03!",
           thought:
             "Always subtract transaction costs before celebrating an 'edge.' +$250 locked in.",
         },
@@ -1060,33 +1106,45 @@ export const story = {
       >,
     },
     module2: {
-      badge: "BOUNTY 02 · VOLATILITY DRAG & SHARPE INTUITION",
+      badge: "BOUNTY 02 · COMPOUNDING & VOLATILITY DRAG",
       title: "The Tale of Two Trading Bots",
       explanation:
-        "Arithmetic average return lies when returns compound! A -50% crash requires a +100% gain just to get back to even. High volatility drags down compound (geometric) growth.",
+        "When profits and losses repeat round after round, percentages multiply on top of your NEW balance — not your original $1,000. Big drops shrink your starting base so badly that simple averages become misleading!",
+      lessonSteps: [
+        "1. Why +50% and −50% don't cancel out: Start with $100. Lose 50% → $50 left. Gain 50% of $50 (+$25) → only $75! You lost $25 even though the simple average is 0%.",
+        "2. How to check two rounds (1 win + 1 loss): Turn each percentage into a multiplier (e.g. +20% becomes ×1.20; −10% becomes ×0.90) and multiply them: (1 + Win%) × (1 + Loss%).",
+        "3. Spot Volatility Drag: If that pair multiplier is greater than 1.00, the bot grows over repeated wins and losses. If it's below 1.00, wild swings quietly eat your money alive!",
+      ],
+      concreteExample: [
+        { step: "START", value: "$100.00", note: "Initial cash" },
+        { step: "ROUND 1 (−50%)", value: "$50.00", note: "100 × 0.50" },
+        { step: "ROUND 2 (+50%)", value: "$75.00", note: "50 × 1.50 (−25% net!)" },
+      ],
       prompt:
-        "Run the 10-round compounding simulator below. Which bot delivers positive long-term compound growth and deserves $1,000 of bounty capital? (+$350 if optimal, -$100 for blowing up).",
+        "Each bot starts with $1,000 and alternates through 5 wins and 5 losses (10 rounds total). Don't trust the flashy 'Simple Average' — check the multipliers and pick the bot that actually grows your money (+$350 optimal, −$100 penalty for blowing up).",
+      takeaway:
+        "Simple averages ignore compounding. A strategy with smaller, steadier swings (high pair multiplier) beats a wild strategy whose crashes require massive gains just to break even.",
       feedback: {
         bot_beta: {
           correct: true,
           hacker:
-            "Clean! YOLO-9000 brags about a +5% average per round, yet (1.60 × 0.50) = 0.80 — it quietly loses 20% every two rounds! Steady-Quant compounds at +3.69%/round.",
+            "Clean! YOLO-9000 brags about a +5% average per round, yet (1.60 × 0.50) = 0.80 — it quietly loses 20% every two rounds! Steady-Quant multiplies by (1.12 × 0.96) = 1.0752 and climbs to $1,436.",
           thought:
-            "Arithmetic mean is for headlines; geometric mean is for bank accounts. +$350 earned.",
+            "Simple average is for headlines; compounded multipliers are for bank accounts. +$350 earned.",
         },
         bot_alpha: {
           correct: false,
           hacker:
-            "Ouch! You fell for the +5% arithmetic average! Because +60% followed by -50% leaves 0.80× your money, YOLO-9000 bled down to $327.68 in 10 rounds. Steady-Quant was the winner!",
+            "Ouch! You fell for the +5% simple average! Because +60% (×1.60) followed by −50% (×0.50) leaves 0.80× your money per pair, YOLO-9000 bled down from $1,000 to $328 in 10 rounds. Steady-Quant won at $1,436!",
           thought:
-            "Bot Alpha's average return is +5%, and its actual return is sadness. -$100 penalty.",
+            "Bot Alpha's average return is +5%, and its actual return is sadness. −$100 penalty.",
         },
         bot_gamma: {
           correct: false,
           hacker:
-            "Safe, sure, but (1.01 × 0.99) = 0.9999 — even Flat-Line slightly shrinks over time from variance drag! Steady-Quant (+12% / -4%) actually compounds upward.",
+            "Safe, sure, but (1.01 × 0.99) = 0.9999 — even Flat-Line slightly shrinks to $999 over time from variance drag! Steady-Quant (+12% / −4%) actually compounds upward to $1,436.",
           thought:
-            "Zero upside and still slightly negative geometric drag. At least I didn't lose $100.",
+            "Zero upside and still slightly negative compound drag. At least I didn't lose $100.",
         },
       } satisfies Record<
         QuantBotId,
@@ -1097,61 +1155,85 @@ export const story = {
       badge: "BOUNTY 03 · POSITION SIZING & KELLY CRITERION",
       title: "Don't Bet the Farm",
       explanation:
-        "Suppose you find a genuine 60% win-rate even-money edge (win +100% of stake, lose -100%). The Kelly Criterion says optimal fraction f* = 2p − 1 = 2(0.60) − 1 = 20%. Betting too much causes wild drawdowns or total ruin!",
+        "Imagine a game with a genuine advantage: you win 60% of trades and lose 40% of trades. On each trade, you choose what percentage of your current bankroll to stake. Win = double your stake (+100%); Lose = lose your stake (−100%).",
+      lessonSteps: [
+        "1. Why bet size matters: Bet 0% and you never grow. Bet 100% (all-in) and the VERY FIRST loss wipes your bankroll to $0 — and $0 × anything = $0 forever, even with a 60% win rate!",
+        "2. Why huge bets hurt even without $0: Just like Volatility Drag in Bounty 02, oversized bets create brutal crashes that take much bigger wins to recover from.",
+        "3. The Kelly Formula (for 1-for-1 payouts): Mathematician John Kelly proved the exact growth-maximizing stake is simply your net probability edge: Optimal Bet % = (Win Chance) − (Loss Chance), also written 2p − 1.",
+      ],
+      workedExample: {
+        title: "Worked Example · A 55% Win-Rate Coin",
+        inputs: "Win Chance = 55% · Loss Chance = 100% − 55% = 45%",
+        steps: [
+          "Optimal Bet % = 55% − 45% = 10% of your bankroll per trade",
+          "Notice: On a fair 50/50 coin, 50% − 50% = 0% (never bet without an edge!)",
+          "Past the Kelly peak, betting MORE actually shrinks your final bankroll!",
+        ],
+      },
       prompt:
-        "Test different bet sizes on the 20-trade Bankroll Lab below, then lock in the exact Kelly-optimal fraction to maximize long-term compound growth (+$400 optimal).",
+        "Now apply that rule to a 60% win-rate (40% loss-rate) game with 1-for-1 payouts over 20 trades. Which fixed bet size hits the Kelly growth peak? (+$400 optimal).",
+      takeaway:
+        "Even a great winning edge can lose money or go bankrupt if you bet too aggressively. Kelly sizing (Win% − Loss% for even-money bets) finds the peak; many pros even use Half-Kelly for a calmer ride.",
       choices: [
         {
           id: "kelly_10" as const,
-          label: "10% · Half-Kelly",
+          label: "Bet 10% per trade",
+          postLabel: "10% · Half-Kelly",
           fraction: 0.1,
-          note: "Ultra-smooth ride; real quants love this for safety.",
+          note: "Stake one-tenth of your current bankroll on each trade.",
+          postNote: "Ultra-smooth ride; real quants love this for safety.",
         },
         {
           id: "kelly_20" as const,
-          label: "20% · Full Kelly",
+          label: "Bet 20% per trade",
+          postLabel: "20% · Full Kelly",
           fraction: 0.2,
-          note: "Exact f* = 2(0.60) - 1 theoretical growth peak.",
+          note: "Stake one-fifth of your current bankroll on each trade.",
+          postNote: "Exact f* = 60% − 40% = 20% growth peak.",
         },
         {
           id: "kelly_50" as const,
-          label: "50% · Over-betting",
+          label: "Bet 50% per trade",
+          postLabel: "50% · Over-betting",
           fraction: 0.5,
-          note: "Bigger than Kelly; volatility drag starts biting.",
+          note: "Stake half of your current bankroll on each trade.",
+          postNote: "Past the Kelly peak; volatility drag cuts ending wealth.",
         },
         {
           id: "kelly_100" as const,
-          label: "100% · All-In",
+          label: "Bet 100% per trade",
+          postLabel: "100% · All-In",
           fraction: 1.0,
-          note: "Maximum adrenaline, zero survival.",
+          note: "Stake your entire current bankroll on each trade.",
+          postNote: "One single loss multiplies your bankroll by 0.",
         },
       ] as const,
       feedback: {
         kelly_20: {
           correct: true,
           hacker:
-            "Exact Kelly bullseye! At p = 0.60, f* = 20% hits the mathematical peak of log-wealth growth ($1,659 on this run). Real funds often use Half-Kelly (10%) to sleep better too.",
+            "Exact Kelly bullseye! Win 60% − Loss 40% = 20% hits the mathematical peak of compound wealth growth ($1,659 on this 20-trade run). Real funds often use Half-Kelly (10%) to sleep better too!",
           thought:
             "Even a great edge becomes a disaster if you size it recklessly. +$400 bounty!",
         },
         kelly_10: {
           correct: true,
           hacker:
-            "Prudent pick! 20% is exact Full Kelly, while 10% Half-Kelly captures ~75% of the growth with half the stomach-churning swings. Have a +$300 conservative-quant bonus!",
+            "Prudent pick! 60% − 40% = 20% is exact Full Kelly, while 10% (Half-Kelly) captures ~75% of the growth with half the stomach-churning swings. Have a +$300 conservative-quant bonus!",
           thought:
             "Half-Kelly: slightly smaller theoretical peak, dramatically better sleep schedule. +$300.",
         },
         kelly_50: {
           correct: false,
           hacker:
-            "Too greedy! Above 20% Full Kelly, extra risk actually REDUCES your compound ending balance — 50% finished worse than 20% with brutal drawdowns. -$150.",
+            "Too greedy! Above 20% (60% − 40%), extra risk actually REDUCES your compound ending balance — 50% finished at $695 (worse than where you started!) with brutal drawdowns. −$150.",
           thought:
             "Past the Kelly peak, taking more risk literally lowers long-run growth. Weird, and expensive.",
         },
         kelly_100: {
           correct: false,
           hacker:
-            "Aaaaand it's gone! Even with a 60% win rate, betting 100% guarantees ruin the very first time you lose. Trade #3 wiped you out! -$300.",
+            "Aaaaand it's gone! Even with a 60% win rate, betting 100% guarantees ruin the very first time you lose. Trade #3 wiped you out to $0! −$300.",
           thought:
             "Multiplying by zero once beats any number of wins. Risk of ruin: 100%.",
         },
@@ -1214,7 +1296,7 @@ export const story = {
         {
           kind: "thought",
           speaker: "student",
-          text: "At least losing simulated bounty cash taught me why negative EV and overbetting hurt. Better here than with the whole inheritance.",
+          text: "At least losing real bounty cash taught me why negative EV and overbetting hurt. Better a few hundred now than risking the whole inheritance.",
         },
       ] satisfies LevelDialogueBeat[],
     },

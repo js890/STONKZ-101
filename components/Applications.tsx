@@ -260,6 +260,8 @@ function AppContent({
       return (
         <BankyBankApp
           bankTransactionTimes={bankTransactionTimes}
+          vipInvestedDollars={progression.level2FirstInvestedDollars ?? 0}
+          vipAllocations={progression.level2FirstAllocations}
           quantRewardDollars={progression.level3FirstBountyDollars}
         />
       );

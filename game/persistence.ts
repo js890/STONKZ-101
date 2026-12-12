@@ -1,4 +1,4 @@
-import { INITIAL_VIP_ALLOCATIONS } from "@/game/finance";
+import { INITIAL_VIP_ALLOCATIONS, VIP_BUDGET_DOLLARS } from "@/game/finance";
 import {
   initialGameProgression,
   type GameProgression,
@@ -11,7 +11,7 @@ import type {
 } from "@/components/desktop/types";
 
 const SAVE_KEY = "stonkz-101-progress";
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 type V1Progression = Pick<
   GameProgression,
@@ -37,7 +37,7 @@ type V1SavedGame = {
   windows: WindowState[];
   notifications: DesktopNotification[];
   notificationOpen: boolean;
-  bankTransactionTimes: Omit<BankTransactionTimes, "quantReward">;
+  bankTransactionTimes: Omit<BankTransactionTimes, "quantReward" | "vipInvestment">;
 };
 
 type V2SavedGame = {
@@ -46,7 +46,21 @@ type V2SavedGame = {
   windows: WindowState[];
   notifications: DesktopNotification[];
   notificationOpen: boolean;
-  bankTransactionTimes: Omit<BankTransactionTimes, "quantReward">;
+  bankTransactionTimes: Omit<BankTransactionTimes, "quantReward" | "vipInvestment">;
+};
+
+type V3Progression = Omit<
+  GameProgression,
+  "level2FirstAllocations" | "level2FirstInvestedDollars"
+>;
+
+type V3SavedGame = {
+  version: 3;
+  progression: V3Progression;
+  windows: WindowState[];
+  notifications: DesktopNotification[];
+  notificationOpen: boolean;
+  bankTransactionTimes: Omit<BankTransactionTimes, "vipInvestment">;
 };
 
 export type SavedGame = {
@@ -114,7 +128,7 @@ function isV2Progression(value: unknown): value is V2Progression {
   );
 }
 
-function isGameProgression(value: unknown): value is GameProgression {
+function isV3Progression(value: unknown): value is V3Progression {
   if (!isV2Progression(value)) return false;
   const v = value as Record<string, unknown>;
   const validLevel2 = [
@@ -160,6 +174,16 @@ function isGameProgression(value: unknown): value is GameProgression {
   );
 }
 
+function isGameProgression(value: unknown): value is GameProgression {
+  if (!isV3Progression(value)) return false;
+  const v = value as Record<string, unknown>;
+  return (
+    (v.level2FirstAllocations === null || isRecord(v.level2FirstAllocations)) &&
+    (v.level2FirstInvestedDollars === null ||
+      typeof v.level2FirstInvestedDollars === "number")
+  );
+}
+
 function isAppId(value: unknown): value is WindowState["id"] {
   return (
     value === "bank" ||
@@ -193,7 +217,7 @@ function isNotification(value: unknown): value is DesktopNotification {
 
 function isLegacyBankTransactionTimes(
   value: unknown,
-): value is Omit<BankTransactionTimes, "quantReward"> {
+): value is Omit<BankTransactionTimes, "quantReward" | "vipInvestment"> {
   return (
     isRecord(value) &&
     typeof value.inheritance === "string" &&
@@ -202,10 +226,19 @@ function isLegacyBankTransactionTimes(
   );
 }
 
-function isBankTransactionTimes(value: unknown): value is BankTransactionTimes {
+function isV3BankTransactionTimes(
+  value: unknown,
+): value is Omit<BankTransactionTimes, "vipInvestment"> {
   return (
     isLegacyBankTransactionTimes(value) &&
     typeof (value as Record<string, unknown>).quantReward === "string"
+  );
+}
+
+function isBankTransactionTimes(value: unknown): value is BankTransactionTimes {
+  return (
+    isV3BankTransactionTimes(value) &&
+    typeof (value as Record<string, unknown>).vipInvestment === "string"
   );
 }
 
@@ -220,6 +253,20 @@ function isSavedGame(value: unknown): value is SavedGame {
     value.notifications.every(isNotification) &&
     typeof value.notificationOpen === "boolean" &&
     isBankTransactionTimes(value.bankTransactionTimes)
+  );
+}
+
+function isV3SavedGame(value: unknown): value is V3SavedGame {
+  return (
+    isRecord(value) &&
+    value.version === 3 &&
+    isV3Progression(value.progression) &&
+    Array.isArray(value.windows) &&
+    value.windows.every(isWindowState) &&
+    Array.isArray(value.notifications) &&
+    value.notifications.every(isNotification) &&
+    typeof value.notificationOpen === "boolean" &&
+    isV3BankTransactionTimes(value.bankTransactionTimes)
   );
 }
 
@@ -251,6 +298,31 @@ function isV1SavedGame(value: unknown): value is V1SavedGame {
   );
 }
 
+function migrateV3Save(v3: V3SavedGame): SavedGame {
+  const alreadyInvested =
+    v3.progression.level2Completed ||
+    v3.progression.level2Status === "debrief" ||
+    v3.progression.level2Status === "corddis_outro" ||
+    v3.progression.level2Status === "complete";
+  return {
+    ...v3,
+    version: SAVE_VERSION,
+    bankTransactionTimes: {
+      ...v3.bankTransactionTimes,
+      vipInvestment: alreadyInvested
+        ? v3.bankTransactionTimes.reward || v3.bankTransactionTimes.inheritance
+        : "",
+    },
+    progression: {
+      ...v3.progression,
+      level2FirstInvestedDollars: alreadyInvested ? VIP_BUDGET_DOLLARS : null,
+      level2FirstAllocations: alreadyInvested
+        ? { ...v3.progression.level2Allocations }
+        : null,
+    },
+  };
+}
+
 function migrateV2Save(v2: V2SavedGame): SavedGame {
   const vipUnlocked =
     v2.progression.bankyBankVipInstalled || v2.progression.levelCompleted;
@@ -259,6 +331,7 @@ function migrateV2Save(v2: V2SavedGame): SavedGame {
     version: SAVE_VERSION,
     bankTransactionTimes: {
       ...v2.bankTransactionTimes,
+      vipInvestment: "",
       quantReward: "",
     },
     progression: {
@@ -314,6 +387,10 @@ export function loadSavedGame(): SavedGame | null {
 
   if (isV2SavedGame(parsed)) {
     return migrateV2Save(parsed);
+  }
+
+  if (isV3SavedGame(parsed)) {
+    return migrateV3Save(parsed);
   }
 
   if (!isSavedGame(parsed)) {

@@ -45,6 +45,104 @@ function ConversationBeat({
   );
 }
 
+function DoorIllustration({
+  doorNum,
+  state,
+}: {
+  doorNum: number;
+  state: "closed" | "picked" | "open-empty" | "open-prize";
+}) {
+  const isOpen = state === "open-empty" || state === "open-prize";
+  return (
+    <svg
+      className="monty-door-svg"
+      viewBox="0 0 48 56"
+      width="44"
+      height="52"
+      aria-hidden="true"
+    >
+      <rect
+        x="4"
+        y="3"
+        width="40"
+        height="50"
+        rx="2"
+        fill={isOpen ? "#0c111a" : "#182334"}
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+      {isOpen ? (
+        <>
+          <polygon
+            points="6,5 18,9 18,47 6,51"
+            fill="#1f2c3f"
+            stroke="currentColor"
+            strokeWidth="1.2"
+          />
+          {state === "open-prize" ? (
+            <text
+              x="31"
+              y="33"
+              textAnchor="middle"
+              fill="currentColor"
+              fontSize="13"
+              fontWeight="700"
+            >
+              $
+            </text>
+          ) : (
+            <text
+              x="31"
+              y="32"
+              textAnchor="middle"
+              fill="#718096"
+              fontSize="11"
+            >
+              ∅
+            </text>
+          )}
+        </>
+      ) : (
+        <>
+          <rect
+            x="10"
+            y="9"
+            width="28"
+            height="17"
+            rx="1"
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity="0.45"
+            strokeWidth="1.1"
+          />
+          <rect
+            x="10"
+            y="30"
+            width="28"
+            height="17"
+            rx="1"
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity="0.45"
+            strokeWidth="1.1"
+          />
+          <circle cx="34" cy="28" r="2.2" fill="currentColor" />
+          <text
+            x="24"
+            y="21"
+            textAnchor="middle"
+            fill="currentColor"
+            fontSize="10"
+            fontWeight="700"
+          >
+            {doorNum}
+          </text>
+        </>
+      )}
+    </svg>
+  );
+}
+
 function MontyHallDoorBoard({
   stage,
   levelStatus,
@@ -86,22 +184,29 @@ function MontyHallDoorBoard({
 
           let statusText = "UNOPENED";
           let toneClass = "";
+          let doorVisualState: "closed" | "picked" | "open-empty" | "open-prize" =
+            "closed";
+
           if (isOpen3) {
             statusText = "OPEN · $0";
             toneClass = "is-empty";
+            doorVisualState = "open-empty";
           } else if (isFinalReveal2) {
             statusText =
               levelAnswer === "switch" ? "YOUR SWITCH · $100!" : "PRIZE · $100";
             toneClass = "is-prize";
+            doorVisualState = "open-prize";
           } else if (isFinalReveal1) {
             statusText = levelAnswer === "stay" ? "YOUR STAY · $0" : "EMPTY · $0";
             toneClass = "is-empty";
+            doorVisualState = "open-empty";
           } else if (doorNum === 1 && door1Picked) {
-            statusText = isChoosing ? "STAY (1/3)" : "YOUR PICK";
+            statusText = isChoosing ? "YOUR PICK · STAY" : "YOUR PICK";
             toneClass = "is-selected";
+            doorVisualState = "picked";
           } else if (doorNum === 2 && isChoosing) {
-            statusText = "SWITCH (2/3?)";
-            toneClass = "is-candidate";
+            statusText = "UNOPENED · SWITCH";
+            toneClass = "is-neutral-choice";
           }
 
           if (isInteractive) {
@@ -112,7 +217,7 @@ function MontyHallDoorBoard({
                 className={`monty-door is-clickable ${toneClass}`}
                 onClick={() => onPickAnswer(doorNum === 1 ? "stay" : "switch")}
               >
-                <DoorOpen size={18} />
+                <DoorIllustration doorNum={doorNum} state={doorVisualState} />
                 <strong>DOOR {doorNum}</strong>
                 <span>{statusText}</span>
               </button>
@@ -121,12 +226,40 @@ function MontyHallDoorBoard({
 
           return (
             <div key={doorNum} className={`monty-door ${toneClass}`}>
-              <DoorOpen size={18} />
+              <DoorIllustration doorNum={doorNum} state={doorVisualState} />
               <strong>DOOR {doorNum}</strong>
               <span>{statusText}</span>
             </div>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+function MontyHallBreakdownCard() {
+  return (
+    <div className="monty-breakdown-card">
+      <div className="monty-breakdown-head">
+        <strong>WHY SWITCHING DOUBLES YOUR ODDS (1/3 vs 2/3)</strong>
+        <span>All 3 starting locations are equally likely (1/3 each)</span>
+      </div>
+      <div className="monty-case-list">
+        <div className="monty-case-row">
+          <span>Case A (1/3)</span>
+          <small>Prize behind Door 1 · Hacker opens 2 or 3</small>
+          <strong className="tone-warning">STAY WINS</strong>
+        </div>
+        <div className="monty-case-row">
+          <span>Case B (1/3)</span>
+          <small>Prize behind Door 2 · Hacker must open 3</small>
+          <strong className="tone-positive">SWITCH WINS</strong>
+        </div>
+        <div className="monty-case-row">
+          <span>Case C (1/3)</span>
+          <small>Prize behind Door 3 · Hacker must open 2</small>
+          <strong className="tone-positive">SWITCH WINS</strong>
+        </div>
       </div>
     </div>
   );
@@ -417,7 +550,10 @@ export function CorddisApp({
                 />
               ))}
               {finalMessageDismissed && !isInLevel2Outro && (
-                <MontyHallSimulatorCard />
+                <>
+                  <MontyHallBreakdownCard />
+                  <MontyHallSimulatorCard />
+                </>
               )}
               {finalMessageDismissed &&
                 !isReplaying &&

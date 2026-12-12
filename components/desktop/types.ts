@@ -23,5 +23,6 @@ export type BankTransactionTimes = {
   inheritance: string;
   theft: string;
   reward: string;
+  vipInvestment: string;
   quantReward: string;
 };

@@ -15,7 +15,7 @@ import {
   VIP_BUDGET_DOLLARS,
 } from "./finance.ts";
 
-test("calculateBankBalance tracks inheritance, theft, level 1 reward, and quant bounty", () => {
+test("calculateBankBalance tracks inheritance, theft, level 1 reward, VIP investment, and quant bounty", () => {
   assert.equal(
     calculateBankBalance({
       inheritanceDollars: 1_000_000,
@@ -31,9 +31,10 @@ test("calculateBankBalance tracks inheritance, theft, level 1 reward, and quant 
       stolenDollars: 100,
       theftRecorded: true,
       rewardRecorded: true,
+      vipInvestedDollars: 100_000,
       quantRewardDollars: 1_000,
     }),
-    1_001_100,
+    901_100,
   );
   assert.equal(
     calculateBankBalance({
@@ -41,9 +42,10 @@ test("calculateBankBalance tracks inheritance, theft, level 1 reward, and quant 
       stolenDollars: 100,
       theftRecorded: true,
       rewardRecorded: false,
+      vipInvestedDollars: 100_000,
       quantRewardDollars: -400,
     }),
-    999_500,
+    899_500,
   );
 });
 

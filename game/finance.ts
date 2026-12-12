@@ -3,22 +3,30 @@ export function calculateBankBalance({
   stolenDollars,
   theftRecorded,
   rewardRecorded,
+  vipInvestedDollars = 0,
   quantRewardDollars = 0,
 }: {
   inheritanceDollars: number;
   stolenDollars: number;
   theftRecorded: boolean;
   rewardRecorded: boolean;
+  vipInvestedDollars?: number;
   quantRewardDollars?: number;
 }): number {
   const toCents = (dollars: number) => Math.round(dollars * 100);
   const theftCents = theftRecorded ? toCents(stolenDollars) : 0;
   const rewardCents =
     theftRecorded && rewardRecorded ? toCents(stolenDollars) * 2 : 0;
+  const vipInvestedCents = toCents(vipInvestedDollars);
   const quantCents = toCents(quantRewardDollars);
 
   return (
-    (toCents(inheritanceDollars) - theftCents + rewardCents + quantCents) / 100
+    (toCents(inheritanceDollars) -
+      theftCents +
+      rewardCents -
+      vipInvestedCents +
+      quantCents) /
+    100
   );
 }
 

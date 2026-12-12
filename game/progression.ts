@@ -1,5 +1,6 @@
 import {
   INITIAL_VIP_ALLOCATIONS,
+  VIP_BUDGET_DOLLARS,
   type DiversificationTier,
   type KellyChoiceId,
   type Level3Answers,
@@ -60,6 +61,8 @@ export type GameProgression = {
   level2CorddisLine: number;
   level2Tier: DiversificationTier | null;
   level2Allocations: VipPortfolioAllocations;
+  level2FirstAllocations: VipPortfolioAllocations | null;
+  level2FirstInvestedDollars: number | null;
   level2Completed: boolean;
   level2Replaying: boolean;
   level2FinalDismissed: boolean;
@@ -93,7 +96,11 @@ export type ProgressionAction =
   | { type: "START_LEVEL2" }
   | { type: "ADVANCE_LEVEL2_DIALOGUE"; dialogueCount: number }
   | { type: "SET_VIP_ALLOCATION"; allocations: VipPortfolioAllocations }
-  | { type: "SUBMIT_VIP_PORTFOLIO"; tier: DiversificationTier }
+  | {
+      type: "SUBMIT_VIP_PORTFOLIO";
+      tier: DiversificationTier;
+      investedDollars?: number;
+    }
   | { type: "ADVANCE_LEVEL2_DEBRIEF"; beatCount: number }
   | {
       type: "ADVANCE_LEVEL2_CORDDIS";
@@ -114,7 +121,6 @@ export type ProgressionAction =
     }
   | { type: "NEXT_LEVEL3_MODULE3"; totalBountyDollars: number }
   | { type: "ADVANCE_LEVEL3_OUTRO"; beatCount: number }
-  | { type: "DISMISS_LEVEL3_FINAL" }
   | { type: "RESTART" };
 
 export const initialGameProgression: GameProgression = {
@@ -138,6 +144,8 @@ export const initialGameProgression: GameProgression = {
   level2CorddisLine: 0,
   level2Tier: null,
   level2Allocations: { ...INITIAL_VIP_ALLOCATIONS },
+  level2FirstAllocations: null,
+  level2FirstInvestedDollars: null,
   level2Completed: false,
   level2Replaying: false,
   level2FinalDismissed: false,
@@ -349,16 +357,24 @@ export function progressionReducer(
         level2Allocations: action.allocations,
       };
 
-    case "SUBMIT_VIP_PORTFOLIO":
+    case "SUBMIT_VIP_PORTFOLIO": {
       if (state.stage !== "desktop" || state.level2Status !== "shopping") {
         return state;
       }
+      const invested = action.investedDollars ?? VIP_BUDGET_DOLLARS;
       return {
         ...state,
         level2Status: "debrief",
         level2Tier: action.tier,
         level2DebriefLine: 0,
+        level2FirstInvestedDollars: state.level2Replaying
+          ? state.level2FirstInvestedDollars
+          : (state.level2FirstInvestedDollars ?? invested),
+        level2FirstAllocations: state.level2Replaying
+          ? state.level2FirstAllocations
+          : (state.level2FirstAllocations ?? { ...state.level2Allocations }),
       };
+    }
 
     case "ADVANCE_LEVEL2_DEBRIEF": {
       if (state.stage !== "desktop" || state.level2Status !== "debrief") {
@@ -560,16 +576,6 @@ export function progressionReducer(
       }
       return { ...state, level3OutroLine: state.level3OutroLine + 1 };
     }
-
-    case "DISMISS_LEVEL3_FINAL":
-      if (state.stage !== "desktop" || state.level3Status !== "outro") {
-        return state;
-      }
-      return {
-        ...state,
-        level3Status: "complete",
-        level3FinalDismissed: true,
-      };
 
     case "RESTART":
       return initialGameProgression;

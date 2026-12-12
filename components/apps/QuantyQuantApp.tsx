@@ -2,9 +2,10 @@
 
 import {
   Activity,
+  BookOpen,
+  Calculator,
   ChevronRight,
   Landmark,
-  Play,
   Terminal,
   Trophy,
 } from "lucide-react";
@@ -77,15 +78,18 @@ function EquitySparkChart({
   series,
   baseline = 1_000,
   label,
+  xAxisLabel,
 }: {
   series: Array<{ name: string; color: string; curve: number[]; dashed?: boolean }>;
   baseline?: number;
   label: string;
+  xAxisLabel: string;
 }) {
-  const width = 420;
-  const height = 148;
-  const padX = 14;
-  const padY = 14;
+  const width = 440;
+  const height = 160;
+  const padLeft = 50;
+  const padRight = 14;
+  const padY = 16;
   const allValues = [...series.flatMap((s) => s.curve), baseline];
   const minVal = Math.min(0, ...allValues);
   const maxVal = Math.max(baseline * 1.15, ...allValues);
@@ -93,7 +97,7 @@ function EquitySparkChart({
   const pointsCount = Math.max(2, series[0]?.curve.length ?? 2);
 
   const toX = (idx: number) =>
-    padX + (idx / (pointsCount - 1)) * (width - padX * 2);
+    padLeft + (idx / (pointsCount - 1)) * (width - padLeft - padRight);
   const toY = (val: number) =>
     height - padY - ((val - minVal) / span) * (height - padY * 2);
 
@@ -107,10 +111,37 @@ function EquitySparkChart({
         role="img"
         aria-label={label}
       >
+        <text
+          x={padLeft - 6}
+          y={padY + 4}
+          textAnchor="end"
+          fill="#718096"
+          fontSize="9"
+        >
+          {money.format(Math.round(maxVal))}
+        </text>
+        <text
+          x={padLeft - 6}
+          y={baselineY + 3}
+          textAnchor="end"
+          fill="#99a6b8"
+          fontSize="9"
+        >
+          {money.format(baseline)}
+        </text>
+        <text
+          x={padLeft - 6}
+          y={height - padY}
+          textAnchor="end"
+          fill="#718096"
+          fontSize="9"
+        >
+          {money.format(Math.round(minVal))}
+        </text>
         <line
-          x1={padX}
+          x1={padLeft}
           y1={baselineY}
-          x2={width - padX}
+          x2={width - padRight}
           y2={baselineY}
           stroke="#50647b"
           strokeWidth="1"
@@ -123,20 +154,28 @@ function EquitySparkChart({
                 `${idx === 0 ? "M" : "L"} ${toX(idx).toFixed(1)} ${toY(val).toFixed(1)}`,
             )
             .join(" ");
+          const lastVal = item.curve[item.curve.length - 1] ?? baseline;
           return (
-            <path
-              key={item.name}
-              d={d}
-              fill="none"
-              stroke={item.color}
-              strokeWidth={item.dashed ? "1.6" : "2.4"}
-              strokeDasharray={item.dashed ? "5 4" : undefined}
-            />
+            <g key={item.name}>
+              <path
+                d={d}
+                fill="none"
+                stroke={item.color}
+                strokeWidth={item.dashed ? "1.6" : "2.4"}
+                strokeDasharray={item.dashed ? "5 4" : undefined}
+              />
+              <circle
+                cx={toX(item.curve.length - 1)}
+                cy={toY(lastVal)}
+                r="3"
+                fill={item.color}
+              />
+            </g>
           );
         })}
       </svg>
       <div className="qq-chart-legend">
-        <span>Dashed gray: $1,000 start</span>
+        <span>{xAxisLabel}</span>
         {series.map((item) => (
           <span key={item.name} className="qq-legend-item">
             <i style={{ backgroundColor: item.color }} />
@@ -144,6 +183,181 @@ function EquitySparkChart({
           </span>
         ))}
       </div>
+    </div>
+  );
+}
+
+function EvScratchpad() {
+  const [probInput, setProbInput] = useState("");
+  const [priceInput, setPriceInput] = useState("");
+  const [feeInput, setFeeInput] = useState("");
+
+  const prob = Number(probInput);
+  const price = Number(priceInput);
+  const fee = Number(feeInput);
+  const hasAll =
+    probInput.trim() !== "" &&
+    priceInput.trim() !== "" &&
+    feeInput.trim() !== "" &&
+    Number.isFinite(prob) &&
+    Number.isFinite(price) &&
+    Number.isFinite(fee);
+
+  const fairDollars = hasAll ? (prob / 100) * 1.0 : 0;
+  const grossDollars = hasAll ? fairDollars - price : 0;
+  const netDollars = hasAll ? grossDollars - fee : 0;
+
+  return (
+    <div className="qq-scratchpad">
+      <div className="qq-scratchpad-head">
+        <span>
+          <Calculator size={13} /> OPTIONAL MATH SCRATCHPAD (BLANK CALCULATOR)
+        </span>
+        {(probInput || priceInput || feeInput) && (
+          <button
+            type="button"
+            className="qq-clear-btn"
+            onClick={() => {
+              setProbInput("");
+              setPriceInput("");
+              setFeeInput("");
+            }}
+          >
+            Clear
+          </button>
+        )}
+      </div>
+      <div className="qq-scratchpad-inputs">
+        <label>
+          <span>Chance (%)</span>
+          <input
+            type="number"
+            inputMode="decimal"
+            placeholder="e.g. 40"
+            value={probInput}
+            onChange={(e) => setProbInput(e.target.value)}
+          />
+        </label>
+        <label>
+          <span>Price ($)</span>
+          <input
+            type="number"
+            step="0.01"
+            inputMode="decimal"
+            placeholder="e.g. 0.30"
+            value={priceInput}
+            onChange={(e) => setPriceInput(e.target.value)}
+          />
+        </label>
+        <label>
+          <span>Fee ($)</span>
+          <input
+            type="number"
+            step="0.01"
+            inputMode="decimal"
+            placeholder="e.g. 0.04"
+            value={feeInput}
+            onChange={(e) => setFeeInput(e.target.value)}
+          />
+        </label>
+      </div>
+      {hasAll ? (
+        <div className="qq-scratchpad-output">
+          <span>Fair Value: ${fairDollars.toFixed(2)}</span>
+          <span>
+            Before Fee: {grossDollars >= 0 ? "+" : "−"}$
+            {Math.abs(grossDollars).toFixed(2)}
+          </span>
+          <strong>
+            Net EV: {netDollars >= 0 ? "+" : "−"}$
+            {Math.abs(netDollars).toFixed(2)}
+          </strong>
+        </div>
+      ) : (
+        <p className="qq-scratchpad-hint">
+          Type any contract&apos;s Chance %, Price, and Fee above to check your
+          arithmetic.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CompoundingScratchpad() {
+  const [winInput, setWinInput] = useState("");
+  const [lossInput, setLossInput] = useState("");
+
+  const winPct = Number(winInput);
+  const lossPct = Number(lossInput);
+  const hasBoth =
+    winInput.trim() !== "" &&
+    lossInput.trim() !== "" &&
+    Number.isFinite(winPct) &&
+    Number.isFinite(lossPct);
+
+  const winFactor = hasBoth ? 1 + winPct / 100 : 1;
+  const lossFactor = hasBoth ? 1 + lossPct / 100 : 1;
+  const pairMultiplier = hasBoth ? winFactor * lossFactor : 1;
+  const pairPct = (pairMultiplier - 1) * 100;
+
+  return (
+    <div className="qq-scratchpad">
+      <div className="qq-scratchpad-head">
+        <span>
+          <Calculator size={13} /> OPTIONAL 2-ROUND MULTIPLIER SCRATCHPAD
+        </span>
+        {(winInput || lossInput) && (
+          <button
+            type="button"
+            className="qq-clear-btn"
+            onClick={() => {
+              setWinInput("");
+              setLossInput("");
+            }}
+          >
+            Clear
+          </button>
+        )}
+      </div>
+      <div className="qq-scratchpad-inputs qq-scratchpad-inputs-2">
+        <label>
+          <span>Win % (e.g. 20)</span>
+          <input
+            type="number"
+            inputMode="decimal"
+            placeholder="e.g. 20"
+            value={winInput}
+            onChange={(e) => setWinInput(e.target.value)}
+          />
+        </label>
+        <label>
+          <span>Loss % (e.g. -10)</span>
+          <input
+            type="number"
+            inputMode="decimal"
+            placeholder="e.g. -10"
+            value={lossInput}
+            onChange={(e) => setLossInput(e.target.value)}
+          />
+        </label>
+      </div>
+      {hasBoth ? (
+        <div className="qq-scratchpad-output">
+          <span>
+            Factors: {winFactor.toFixed(2)} × {lossFactor.toFixed(2)}
+          </span>
+          <strong>
+            Pair Multiplier: {pairMultiplier.toFixed(4)}× (
+            {pairPct >= 0 ? "+" : ""}
+            {pairPct.toFixed(2)}% per Win+Loss)
+          </strong>
+        </div>
+      ) : (
+        <p className="qq-scratchpad-hint">
+          Enter a bot&apos;s Win % and Loss % (like -50) to see whether a
+          win-loss pair ends above or below 1.00×.
+        </p>
+      )}
     </div>
   );
 }
@@ -192,8 +406,8 @@ export function QuantyQuantApp({
   const [selectedContract, setSelectedContract] =
     useState<QuantContractId>("rain_hackerville");
   const [selectedBot, setSelectedBot] = useState<QuantBotId>("bot_alpha");
-  const [botSimRan, setBotSimRan] = useState(false);
   const [selectedKelly, setSelectedKelly] = useState<KellyChoiceId>("kelly_20");
+  const [showAllKellyCurves, setShowAllKellyCurves] = useState(true);
   const continueRef = useRef<HTMLButtonElement>(null);
 
   const liveBounty = calculateQuantBountyDollars(answers);
@@ -220,10 +434,6 @@ export function QuantyQuantApp({
   }, [introLine, level3Status, outroLine, showOutroNext]);
 
   const activeContractId = answers.contractId ?? selectedContract;
-  const activeContract =
-    QUANT_CONTRACTS.find((c) => c.id === activeContractId) ?? QUANT_CONTRACTS[0];
-  const activeEv = calculateContractEv(activeContract);
-
   const botSimulations = QUANT_BOTS.map((bot) => ({
     bot,
     sim: simulateAlgoCompounding(bot, 1_000),
@@ -234,8 +444,13 @@ export function QuantyQuantApp({
   const activeKellyMeta =
     story.thirdLevel.module3.choices.find((c) => c.id === activeKellyId) ??
     story.thirdLevel.module3.choices[1];
-  const kellySim = simulateKellyTrajectory(activeKellyMeta.fraction, 1_000);
-  const fullKellySim = simulateKellyTrajectory(0.2, 1_000);
+  const kellyBenchmarks = story.thirdLevel.module3.choices.map((choice) => ({
+    choice,
+    sim: simulateKellyTrajectory(choice.fraction, 1_000),
+  }));
+  const activeKellyEntry =
+    kellyBenchmarks.find((item) => item.choice.id === activeKellyId) ??
+    kellyBenchmarks[1];
 
   const progressStep =
     level3Status === "module1"
@@ -247,6 +462,13 @@ export function QuantyQuantApp({
           : level3Status === "outro" || level3Status === "complete"
             ? "BOUNTIES SETTLED"
             : "NODE #0412";
+
+  const showStepper =
+    level3Status === "module1" ||
+    level3Status === "module2" ||
+    level3Status === "module3" ||
+    level3Status === "outro" ||
+    level3Status === "complete";
 
   return (
     <div className="qq-app">
@@ -282,8 +504,8 @@ export function QuantyQuantApp({
             Exclusive Hacker-Only Quantitative Finance Network
           </strong>
           <span>
-            Three live cash-bounty modules: Expected Value &amp; Fees, Volatility
-            Drag, and the Kelly Criterion.
+            Three beginner-friendly real-cash math bounties: Expected Value &amp;
+            Fees, Volatility Drag, and Position Sizing (Kelly Criterion).
           </span>
           <button className="level-action" onClick={onStartLevel3}>
             CONNECT TO TERMINAL <ChevronRight size={16} />
@@ -296,6 +518,44 @@ export function QuantyQuantApp({
               REPLAY · Practice run only; BankyBank keeps your first bounty
               settlement.
             </p>
+          )}
+
+          {showStepper && (
+            <div className="qq-stepper" aria-label="Bounty progress">
+              <span
+                className={
+                  level3Status === "module1"
+                    ? "is-current"
+                    : "is-done"
+                }
+              >
+                01 · Expected Value
+              </span>
+              <span
+                className={
+                  level3Status === "module2"
+                    ? "is-current"
+                    : level3Status === "module3" ||
+                        level3Status === "outro" ||
+                        level3Status === "complete"
+                      ? "is-done"
+                      : ""
+                }
+              >
+                02 · Volatility Drag
+              </span>
+              <span
+                className={
+                  level3Status === "module3"
+                    ? "is-current"
+                    : level3Status === "outro" || level3Status === "complete"
+                      ? "is-done"
+                      : ""
+                }
+              >
+                03 · Kelly Sizing
+              </span>
+            </div>
           )}
 
           {level3Status === "intro" && (
@@ -321,10 +581,40 @@ export function QuantyQuantApp({
           )}
 
           {level3Status === "module1" && (
-            <section className="qq-module" aria-label={story.thirdLevel.module1.title}>
-              <span className="app-eyebrow">{story.thirdLevel.module1.badge}</span>
+            <section
+              className="qq-module"
+              aria-label={story.thirdLevel.module1.title}
+            >
+              <span className="app-eyebrow">
+                {story.thirdLevel.module1.badge}
+              </span>
               <h3>{story.thirdLevel.module1.title}</h3>
-              <p className="qq-explain">{story.thirdLevel.module1.explanation}</p>
+              <p className="qq-explain">
+                {story.thirdLevel.module1.explanation}
+              </p>
+
+              <div className="qq-lesson-box">
+                <div className="qq-lesson-head">
+                  <BookOpen size={14} /> HOW TO SOLVE THIS STEP BY STEP
+                </div>
+                <ul className="qq-lesson-list">
+                  {story.thirdLevel.module1.lessonSteps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ul>
+                <div className="qq-example-box">
+                  <strong>{story.thirdLevel.module1.workedExample.title}</strong>
+                  <span>{story.thirdLevel.module1.workedExample.inputs}</span>
+                  <ul>
+                    {story.thirdLevel.module1.workedExample.steps.map(
+                      (step) => (
+                        <li key={step}>{step}</li>
+                      ),
+                    )}
+                  </ul>
+                </div>
+              </div>
+
               <p className="qq-prompt">{story.thirdLevel.module1.prompt}</p>
 
               <div className="qq-contract-grid">
@@ -340,47 +630,22 @@ export function QuantyQuantApp({
                     >
                       <strong>{contract.title}</strong>
                       <span>
-                        Model Prob: {Math.round(contract.modelProbability * 100)}% ·
-                        Payout: $1.00
+                        Chance of YES:{" "}
+                        {Math.round(contract.modelProbability * 100)}%
+                      </span>
+                      <span>
+                        Payout if YES: ${(contract.payoutCents / 100).toFixed(2)}
                       </span>
                       <small>
-                        Price ${(contract.priceCents / 100).toFixed(2)} · Fee $
-                        {(contract.feeCents / 100).toFixed(2)}
+                        Ticket Price: ${(contract.priceCents / 100).toFixed(2)}{" "}
+                        · Platform Fee: ${(contract.feeCents / 100).toFixed(2)}
                       </small>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="qq-calc-box">
-                <div className="qq-calc-head">
-                  <span>EV INSPECTOR · {activeContract.title}</span>
-                  <strong>
-                    Net EV:{" "}
-                    <em
-                      className={
-                        activeEv.netEvCents > 0 ? "tone-positive" : "tone-negative"
-                      }
-                    >
-                      {formatCents(activeEv.netEvCents)} / share
-                    </em>
-                  </strong>
-                </div>
-                <div className="qq-formula-grid">
-                  <div>
-                    <span>FAIR VALUE (Prob × $1)</span>
-                    <strong>${(activeEv.fairValueCents / 100).toFixed(2)}</strong>
-                  </div>
-                  <div>
-                    <span>GROSS EV (Fair − Price)</span>
-                    <strong>{formatCents(activeEv.grossEvCents)}</strong>
-                  </div>
-                  <div>
-                    <span>FEE DRAG</span>
-                    <strong>−${(activeContract.feeCents / 100).toFixed(2)}</strong>
-                  </div>
-                </div>
-              </div>
+              {!feedbackSeen && <EvScratchpad />}
 
               {!feedbackSeen ? (
                 <button
@@ -388,7 +653,7 @@ export function QuantyQuantApp({
                   className="level-action"
                   onClick={() => onAnswerModule1(selectedContract)}
                 >
-                  EXECUTE CONTRACT TRADE <ChevronRight size={16} />
+                  BUY SELECTED CONTRACT <ChevronRight size={16} />
                 </button>
               ) : (
                 answers.contractId && (
@@ -398,7 +663,7 @@ export function QuantyQuantApp({
                         {story.thirdLevel.module1.feedback[answers.contractId]
                           .correct
                           ? "BOUNTY WON · +$250"
-                          : "FEE TRAP · $0"}
+                          : "NEGATIVE EXPECTED VALUE · $0"}
                       </strong>
                     </div>
                     <p>
@@ -415,6 +680,49 @@ export function QuantyQuantApp({
                           .thought
                       }
                     </p>
+
+                    <div className="qq-breakdown-table">
+                      <div className="qq-breakdown-head">
+                        <span>ALL THREE CONTRACTS — FULL SOLUTION</span>
+                      </div>
+                      {QUANT_CONTRACTS.map((contract) => {
+                        const ev = calculateContractEv(contract);
+                        const isWinner = ev.netEvCents > 0;
+                        return (
+                          <div
+                            key={contract.id}
+                            className={`qq-breakdown-row${
+                              contract.id === answers.contractId
+                                ? " is-picked"
+                                : ""
+                            }`}
+                          >
+                            <div>
+                              <strong>{contract.title}</strong>
+                              <small>
+                                Fair ${(ev.fairValueCents / 100).toFixed(2)} −
+                                Price ${(contract.priceCents / 100).toFixed(2)}{" "}
+                                = {formatCents(ev.grossEvCents)} − Fee $
+                                {(contract.feeCents / 100).toFixed(2)}
+                              </small>
+                            </div>
+                            <strong
+                              className={
+                                isWinner ? "tone-positive" : "tone-negative"
+                              }
+                            >
+                              {formatCents(ev.netEvCents)}
+                            </strong>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <p className="qq-takeaway">
+                      <strong>Key Takeaway:</strong>{" "}
+                      {story.thirdLevel.module1.takeaway}
+                    </p>
+
                     <button
                       type="button"
                       className="level-action"
@@ -429,47 +737,39 @@ export function QuantyQuantApp({
           )}
 
           {level3Status === "module2" && (
-            <section className="qq-module" aria-label={story.thirdLevel.module2.title}>
-              <span className="app-eyebrow">{story.thirdLevel.module2.badge}</span>
+            <section
+              className="qq-module"
+              aria-label={story.thirdLevel.module2.title}
+            >
+              <span className="app-eyebrow">
+                {story.thirdLevel.module2.badge}
+              </span>
               <h3>{story.thirdLevel.module2.title}</h3>
-              <p className="qq-explain">{story.thirdLevel.module2.explanation}</p>
-              <p className="qq-prompt">{story.thirdLevel.module2.prompt}</p>
+              <p className="qq-explain">
+                {story.thirdLevel.module2.explanation}
+              </p>
 
-              <div className="qq-sim-toolbar">
-                <button
-                  type="button"
-                  className="sim-button"
-                  onClick={() => setBotSimRan(true)}
-                >
-                  <Play size={13} />{" "}
-                  {botSimRan ? "10-ROUND SIMULATION ACTIVE" : "SIMULATE 10 ROUNDS"}
-                </button>
-                <span>5 Wins &amp; 5 Losses starting from $1,000</span>
+              <div className="qq-lesson-box">
+                <div className="qq-lesson-head">
+                  <BookOpen size={14} /> THE $100 COMPOUNDING TRAP
+                </div>
+                <div className="qq-concrete-strip">
+                  {story.thirdLevel.module2.concreteExample.map((item) => (
+                    <div key={item.step} className="qq-concrete-step">
+                      <span>{item.step}</span>
+                      <strong>{item.value}</strong>
+                      <small>{item.note}</small>
+                    </div>
+                  ))}
+                </div>
+                <ul className="qq-lesson-list">
+                  {story.thirdLevel.module2.lessonSteps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ul>
               </div>
 
-              {botSimRan && (
-                <EquitySparkChart
-                  label="10-round compounding simulation for three bots"
-                  series={[
-                    {
-                      name: "YOLO-9000",
-                      color: "#f18075",
-                      curve: botSimulations[0].sim.curve,
-                    },
-                    {
-                      name: "Steady-Quant",
-                      color: "#b7ef72",
-                      curve: botSimulations[1].sim.curve,
-                    },
-                    {
-                      name: "Flat-Line",
-                      color: "#9fc5f0",
-                      curve: botSimulations[2].sim.curve,
-                      dashed: true,
-                    },
-                  ]}
-                />
-              )}
+              <p className="qq-prompt">{story.thirdLevel.module2.prompt}</p>
 
               <div className="qq-contract-grid">
                 {botSimulations.map(({ bot, sim }) => {
@@ -484,20 +784,17 @@ export function QuantyQuantApp({
                     >
                       <strong>{bot.name}</strong>
                       <span>{bot.tagline}</span>
-                      {botSimRan ? (
-                        <small>
-                          Avg: {sim.arithmeticMeanPct >= 0 ? "+" : ""}
-                          {sim.arithmeticMeanPct}% · Compound:{" "}
-                          {sim.geometricMeanPct >= 0 ? "+" : ""}
-                          {sim.geometricMeanPct}% · End: {money.format(sim.endingDollars)}
-                        </small>
-                      ) : (
-                        <small>Run simulation above to inspect compounding</small>
-                      )}
+                      <small>
+                        Advertised Simple Avg:{" "}
+                        {sim.arithmeticMeanPct >= 0 ? "+" : ""}
+                        {sim.arithmeticMeanPct}% / round
+                      </small>
                     </button>
                   );
                 })}
               </div>
+
+              {!feedbackSeen && <CompoundingScratchpad />}
 
               {!feedbackSeen ? (
                 <button
@@ -505,7 +802,7 @@ export function QuantyQuantApp({
                   className="level-action"
                   onClick={() => onAnswerModule2(selectedBot)}
                 >
-                  FUND SELECTED BOT <ChevronRight size={16} />
+                  FUND SELECTED BOT ($1,000) <ChevronRight size={16} />
                 </button>
               ) : (
                 answers.botId && (
@@ -527,6 +824,74 @@ export function QuantyQuantApp({
                       <strong>Inner monologue:</strong>{" "}
                       {story.thirdLevel.module2.feedback[answers.botId].thought}
                     </p>
+
+                    <EquitySparkChart
+                      label="10-round compounding simulation for three bots"
+                      xAxisLabel="Rounds 0 → 10 (5 Wins, 5 Losses)"
+                      series={[
+                        {
+                          name: `YOLO-9000 (${money.format(botSimulations[0].sim.endingDollars)})`,
+                          color: "#f18075",
+                          curve: botSimulations[0].sim.curve,
+                        },
+                        {
+                          name: `Steady-Quant (${money.format(botSimulations[1].sim.endingDollars)})`,
+                          color: "#b7ef72",
+                          curve: botSimulations[1].sim.curve,
+                        },
+                        {
+                          name: `Flat-Line (${money.format(botSimulations[2].sim.endingDollars)})`,
+                          color: "#9fc5f0",
+                          curve: botSimulations[2].sim.curve,
+                          dashed: true,
+                        },
+                      ]}
+                    />
+
+                    <div className="qq-breakdown-table">
+                      <div className="qq-breakdown-head">
+                        <span>10-ROUND COMPOUNDING COMPARISON</span>
+                      </div>
+                      {botSimulations.map(({ bot, sim }) => {
+                        const pairMultiplier =
+                          (1 + bot.winReturnPct / 100) *
+                          (1 + bot.lossReturnPct / 100);
+                        return (
+                          <div
+                            key={bot.id}
+                            className={`qq-breakdown-row${
+                              bot.id === answers.botId ? " is-picked" : ""
+                            }`}
+                          >
+                            <div>
+                              <strong>{bot.name}</strong>
+                              <small>
+                                Simple Avg {sim.arithmeticMeanPct >= 0 ? "+" : ""}
+                                {sim.arithmeticMeanPct}% · 2-Round Factor{" "}
+                                {pairMultiplier.toFixed(4)}× · Compound{" "}
+                                {sim.geometricMeanPct >= 0 ? "+" : ""}
+                                {sim.geometricMeanPct}%/rd
+                              </small>
+                            </div>
+                            <strong
+                              className={
+                                sim.endingDollars > 1_000
+                                  ? "tone-positive"
+                                  : "tone-negative"
+                              }
+                            >
+                              {money.format(sim.endingDollars)}
+                            </strong>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <p className="qq-takeaway">
+                      <strong>Key Takeaway:</strong>{" "}
+                      {story.thirdLevel.module2.takeaway}
+                    </p>
+
                     <button
                       type="button"
                       className="level-action"
@@ -541,10 +906,40 @@ export function QuantyQuantApp({
           )}
 
           {level3Status === "module3" && (
-            <section className="qq-module" aria-label={story.thirdLevel.module3.title}>
-              <span className="app-eyebrow">{story.thirdLevel.module3.badge}</span>
+            <section
+              className="qq-module"
+              aria-label={story.thirdLevel.module3.title}
+            >
+              <span className="app-eyebrow">
+                {story.thirdLevel.module3.badge}
+              </span>
               <h3>{story.thirdLevel.module3.title}</h3>
-              <p className="qq-explain">{story.thirdLevel.module3.explanation}</p>
+              <p className="qq-explain">
+                {story.thirdLevel.module3.explanation}
+              </p>
+
+              <div className="qq-lesson-box">
+                <div className="qq-lesson-head">
+                  <BookOpen size={14} /> HOW TO SIZE YOUR BETS WITHOUT GOING BROKE
+                </div>
+                <ul className="qq-lesson-list">
+                  {story.thirdLevel.module3.lessonSteps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ul>
+                <div className="qq-example-box">
+                  <strong>{story.thirdLevel.module3.workedExample.title}</strong>
+                  <span>{story.thirdLevel.module3.workedExample.inputs}</span>
+                  <ul>
+                    {story.thirdLevel.module3.workedExample.steps.map(
+                      (step) => (
+                        <li key={step}>{step}</li>
+                      ),
+                    )}
+                  </ul>
+                </div>
+              </div>
+
               <p className="qq-prompt">{story.thirdLevel.module3.prompt}</p>
 
               <div className="qq-kelly-grid">
@@ -558,55 +953,15 @@ export function QuantyQuantApp({
                       className={`qq-option-card${isSelected ? " is-selected" : ""}`}
                       onClick={() => setSelectedKelly(choice.id)}
                     >
-                      <strong>{choice.label}</strong>
-                      <span>{choice.note}</span>
+                      <strong>
+                        {feedbackSeen ? choice.postLabel : choice.label}
+                      </strong>
+                      <span>
+                        {feedbackSeen ? choice.postNote : choice.note}
+                      </span>
                     </button>
                   );
                 })}
-              </div>
-
-              <EquitySparkChart
-                label="20-trade Kelly position sizing bankroll trajectory"
-                series={[
-                  {
-                    name: `${activeKellyMeta.label}`,
-                    color: kellySim.ruined ? "#f18075" : "#b7ef72",
-                    curve: kellySim.curve,
-                  },
-                  ...(activeKellyId !== "kelly_20"
-                    ? [
-                        {
-                          name: "20% Full Kelly (Benchmark)",
-                          color: "#9fc5f0",
-                          curve: fullKellySim.curve,
-                          dashed: true,
-                        },
-                      ]
-                    : []),
-                ]}
-              />
-
-              <div className="qq-formula-grid qq-kelly-stats">
-                <div>
-                  <span>20-TRADE ENDING BANKROLL</span>
-                  <strong
-                    className={
-                      kellySim.endingDollars >= 1_000
-                        ? "tone-positive"
-                        : "tone-negative"
-                    }
-                  >
-                    {money.format(kellySim.endingDollars)}
-                  </strong>
-                </div>
-                <div>
-                  <span>MAX DRAWDOWN</span>
-                  <strong>{kellySim.maxDrawdownPct}%</strong>
-                </div>
-                <div>
-                  <span>STATUS</span>
-                  <strong>{kellySim.ruined ? "RUINED ($0)" : "SURVIVED"}</strong>
-                </div>
               </div>
 
               {!feedbackSeen ? (
@@ -615,7 +970,7 @@ export function QuantyQuantApp({
                   className="level-action"
                   onClick={() => onAnswerModule3(selectedKelly)}
                 >
-                  LOCK IN POSITION SIZE <ChevronRight size={16} />
+                  LOCK IN BET SIZE <ChevronRight size={16} />
                 </button>
               ) : (
                 answers.kellyId && (
@@ -639,6 +994,110 @@ export function QuantyQuantApp({
                       <strong>Inner monologue:</strong>{" "}
                       {story.thirdLevel.module3.feedback[answers.kellyId].thought}
                     </p>
+
+                    <div className="qq-chart-controls">
+                      <span>20-TRADE BANKROLL LAB (60% WIN RATE, 1:1 PAYOUT)</span>
+                      <button
+                        type="button"
+                        className="qq-clear-btn"
+                        onClick={() =>
+                          setShowAllKellyCurves((current) => !current)
+                        }
+                      >
+                        {showAllKellyCurves
+                          ? "Show Only My Pick vs 20%"
+                          : "Compare All 4 Sizes"}
+                      </button>
+                    </div>
+
+                    <EquitySparkChart
+                      label="20-trade Kelly position sizing bankroll trajectory"
+                      xAxisLabel="Trades 0 → 20 (12 Wins, 8 Losses)"
+                      series={
+                        showAllKellyCurves
+                          ? [
+                              {
+                                name: "10% Half-Kelly",
+                                color: "#9fc5f0",
+                                curve: kellyBenchmarks[0].sim.curve,
+                              },
+                              {
+                                name: "20% Full Kelly",
+                                color: "#b7ef72",
+                                curve: kellyBenchmarks[1].sim.curve,
+                              },
+                              {
+                                name: "50% Over-betting",
+                                color: "#f3bc75",
+                                curve: kellyBenchmarks[2].sim.curve,
+                                dashed: true,
+                              },
+                              {
+                                name: "100% All-In",
+                                color: "#f18075",
+                                curve: kellyBenchmarks[3].sim.curve,
+                                dashed: true,
+                              },
+                            ]
+                          : [
+                              {
+                                name: activeKellyMeta.postLabel,
+                                color: activeKellyEntry.sim.ruined
+                                  ? "#f18075"
+                                  : "#b7ef72",
+                                curve: activeKellyEntry.sim.curve,
+                              },
+                              ...(activeKellyId !== "kelly_20"
+                                ? [
+                                    {
+                                      name: "20% Full Kelly",
+                                      color: "#9fc5f0",
+                                      curve: kellyBenchmarks[1].sim.curve,
+                                      dashed: true,
+                                    },
+                                  ]
+                                : []),
+                            ]
+                      }
+                    />
+
+                    <div className="qq-breakdown-table">
+                      <div className="qq-breakdown-head">
+                        <span>ALL FOUR BET SIZES AFTER 20 TRADES</span>
+                      </div>
+                      {kellyBenchmarks.map(({ choice, sim }) => (
+                        <div
+                          key={choice.id}
+                          className={`qq-breakdown-row${
+                            choice.id === answers.kellyId ? " is-picked" : ""
+                          }`}
+                        >
+                          <div>
+                            <strong>{choice.postLabel}</strong>
+                            <small>
+                              Peak {money.format(sim.peakDollars)} · Max Drop{" "}
+                              {sim.maxDrawdownPct}% ·{" "}
+                              {sim.ruined ? "RUINED ($0)" : "SURVIVED"}
+                            </small>
+                          </div>
+                          <strong
+                            className={
+                              sim.endingDollars > 1_000
+                                ? "tone-positive"
+                                : "tone-negative"
+                            }
+                          >
+                            {money.format(sim.endingDollars)}
+                          </strong>
+                        </div>
+                      ))}
+                    </div>
+
+                    <p className="qq-takeaway">
+                      <strong>Key Takeaway:</strong>{" "}
+                      {story.thirdLevel.module3.takeaway}
+                    </p>
+
                     <button
                       type="button"
                       className="level-action"
@@ -689,15 +1148,21 @@ export function QuantyQuantApp({
                   <div className="qq-score-rows">
                     <div>
                       <span>Bounty 01 · Expected Value &amp; Fees</span>
-                      <strong>{formatSignedDollars(liveBounty.module1Dollars)}</strong>
+                      <strong>
+                        {formatSignedDollars(liveBounty.module1Dollars)}
+                      </strong>
                     </div>
                     <div>
                       <span>Bounty 02 · Volatility Drag</span>
-                      <strong>{formatSignedDollars(liveBounty.module2Dollars)}</strong>
+                      <strong>
+                        {formatSignedDollars(liveBounty.module2Dollars)}
+                      </strong>
                     </div>
                     <div>
                       <span>Bounty 03 · Kelly Criterion</span>
-                      <strong>{formatSignedDollars(liveBounty.module3Dollars)}</strong>
+                      <strong>
+                        {formatSignedDollars(liveBounty.module3Dollars)}
+                      </strong>
                     </div>
                     <div className="qq-score-total">
                       <span>TOTAL QUANTYQUANT SETTLEMENT</span>

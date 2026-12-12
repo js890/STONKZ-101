@@ -80,8 +80,11 @@ test("full linear progression unlocks Level 01, Level 02, and Level 03 in sequen
   state = progressionReducer(state, {
     type: "SUBMIT_VIP_PORTFOLIO",
     tier: evaluation.tier,
+    investedDollars: evaluation.totalAllocatedDollars,
   });
   assert.equal(state.level2Status, "debrief");
+  assert.equal(state.level2FirstInvestedDollars, 100_000);
+  assert.deepEqual(state.level2FirstAllocations, balanced);
 
   const debriefLen =
     story.secondLevel.debriefByTier[evaluation.tier].length +
