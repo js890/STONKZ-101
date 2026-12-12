@@ -1,14 +1,10 @@
 "use client";
 
-import { Bell, ChevronRight, Diamond, Power } from "lucide-react";
+import { BadgeCheck, Bell, ChevronRight, Power } from "lucide-react";
 import Image from "next/image";
 import { useEffect } from "react";
 import { AppWindow } from "@/components/Applications";
-import {
-  apps,
-  appRegistry,
-  bankyBankVipApp,
-} from "@/components/desktop/appRegistry";
+import { apps, appRegistry } from "@/components/desktop/appRegistry";
 import { NotificationCenter } from "@/components/desktop/NotificationCenter";
 import { useDesktopSession } from "@/components/desktop/useDesktopSession";
 import { story } from "@/game/story";
@@ -205,15 +201,12 @@ export function Desktop() {
             </button>
           ))}
           {progression.bankyBankVipInstalled && (
-            <button
-              className="desktop-icon"
-              onClick={() => session.launch(bankyBankVipApp.id)}
-            >
-              <span className={`app-icon ${bankyBankVipApp.color}`}>
-                <Diamond size={22} strokeWidth={1.8} />
+            <div className="desktop-icon installed-app-icon">
+              <span className="app-icon mint" aria-hidden="true">
+                <BadgeCheck size={22} strokeWidth={1.8} />
               </span>
-              <span>{bankyBankVipApp.label}</span>
-            </button>
+              <span>BankyBankVIP</span>
+            </div>
           )}
         </div>
 
@@ -303,24 +296,6 @@ export function Desktop() {
                 </button>
               );
             })}
-            {progression.bankyBankVipInstalled && (() => {
-              const isOpen = windows.some((item) => item.id === bankyBankVipApp.id);
-              const Icon = bankyBankVipApp.icon;
-              return (
-                <button
-                  className={`taskbar-app ${isOpen ? "is-open" : ""}`}
-                  onClick={() => session.launch(bankyBankVipApp.id)}
-                  aria-label={`Open ${bankyBankVipApp.label}`}
-                >
-                  <span className={`task-icon ${bankyBankVipApp.color}`}>
-                    <Icon size={17} />
-                  </span>
-                  {isOpen && (
-                    <span className="taskbar-app-name">{bankyBankVipApp.label}</span>
-                  )}
-                </button>
-              );
-            })()}
           </div>
           <div className="taskbar-spacer" />
           <button

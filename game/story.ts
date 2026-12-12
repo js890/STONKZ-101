@@ -56,7 +56,7 @@ const sceneFour: LevelEndingBeat[] = [
   },
   {
     kind: "event",
-    text: "A new application appeared on the desktop: BankyBankVIP.",
+    text: "A new desktop icon appeared: BankyBankVIP.",
     installBankyBankVipBefore: true,
   },
   {
@@ -82,7 +82,7 @@ const sceneFour: LevelEndingBeat[] = [
   {
     kind: "thought",
     speaker: "student",
-    text: "Perhaps I should take a look.",
+    text: "I'll leave that unexplored for now.",
   },
 ];
 

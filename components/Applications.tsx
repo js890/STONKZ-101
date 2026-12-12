@@ -8,7 +8,6 @@ import {
   type PointerEvent,
 } from "react";
 import { BankyBankApp } from "@/components/apps/BankyBankApp";
-import { BankyBankVipApp } from "@/components/apps/BankyBankVipApp";
 import { CorddisApp } from "@/components/apps/CorddisApp";
 import { TaskManagerApp } from "@/components/apps/TaskManagerApp";
 import { appRegistry } from "@/components/desktop/appRegistry";
@@ -300,8 +299,6 @@ function AppContent({
           onReplayLevel={onReplayLevel}
         />
       );
-    case "bank-vip":
-      return <BankyBankVipApp />;
     default: {
       const exhaustive: never = id;
       return exhaustive;

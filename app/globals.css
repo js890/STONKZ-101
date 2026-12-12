@@ -170,10 +170,18 @@ button:focus-visible {
   transition: background-color .15s, border-color .15s, transform .15s;
 }
 
+.boot-actions {
+  margin: 12px 0 34px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
 .start-button {
   align-self: center;
   min-width: 205px;
-  margin: 12px 0 34px;
 }
 
 .start-button:hover {
