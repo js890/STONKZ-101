@@ -1,12 +1,13 @@
 "use client";
 
-import { BadgeCheck, Bell, ChevronRight, Power } from "lucide-react";
+import { Bell, ChevronRight, Power } from "lucide-react";
 import Image from "next/image";
-import { useEffect } from "react";
-import { AppWindow } from "@/components/Applications";
-import { apps, appRegistry } from "@/components/desktop/appRegistry";
+import { AppWindow, type AppWindowHandlers } from "@/components/Applications";
+import { appRegistry, getInstalledApps } from "@/components/desktop/appRegistry";
 import { NotificationCenter } from "@/components/desktop/NotificationCenter";
+import type { AppId } from "@/components/desktop/types";
 import { useDesktopSession } from "@/components/desktop/useDesktopSession";
+import { calculateQuantBountyDollars } from "@/game/finance";
 import { story } from "@/game/story";
 import favicon from "@/app/Favicon.jpeg";
 
@@ -22,109 +23,194 @@ export function Desktop() {
     dateLabel,
     bankTransactionTimes,
   } = session;
+
+  const installedApps = getInstalledApps({
+    bankyBankVipInstalled: progression.bankyBankVipInstalled,
+    quantyQuantInstalled: progression.quantyQuantInstalled,
+  });
+
   const endingBeats = progression.levelAnswer
     ? story.firstLevel.endings[progression.levelAnswer].dialogue
     : null;
   const endingBeat = endingBeats?.[progression.endingLine];
   const dialogueBeat = story.firstLevel.dialogue[progression.dialogueLine];
   const inheritanceBeat = story.inheritance[progression.inheritanceLine];
-  const monologueSource =
-    progression.inheritanceStatus === "active"
-      ? "bank"
-      : progression.levelStatus === "conversation" ||
-          progression.levelStatus === "active" ||
-          progression.levelStatus === "complete"
-        ? "corddis"
-        : null;
-  const monologueSourceIsVisible =
-    monologueSource !== null &&
-    visibleWindows.some((appWindow) => appWindow.id === monologueSource);
-  const currentMonologue =
-    progression.inheritanceStatus === "active" && inheritanceBeat
-      ? {
-          speaker:
-            inheritanceBeat.kind === "event"
-              ? ("system" as const)
-              : ("student" as const),
-          text: inheritanceBeat.text,
-          kind: inheritanceBeat.kind,
-        }
-      : progression.levelStatus === "conversation" &&
-          dialogueBeat?.kind === "thought"
-        ? { ...dialogueBeat, kind: "thought" as const }
-        : progression.levelStatus === "complete" &&
-            endingBeat?.kind === "thought" &&
-            !progression.finalMessageDismissed
-          ? { ...endingBeat, kind: "thought" as const }
-          : null;
   const isLastEndingBeat =
     endingBeats !== null &&
     progression.endingLine >= endingBeats.length - 1;
-  const showMonologueNext = currentMonologue !== null;
-  const continueMonologue = () => {
-    if (progression.inheritanceStatus === "active") {
-      session.advanceInheritance();
-      return;
-    }
-    if (progression.levelStatus === "complete") {
-      if (isLastEndingBeat) {
-        session.dismissFinalMessage();
-        return;
-      }
-      session.advanceEnding();
-      return;
-    }
-    session.advanceLevelDialogue();
+
+  const level2DebriefBeats = progression.level2Tier
+    ? [
+        ...story.secondLevel.debriefByTier[progression.level2Tier],
+        ...story.secondLevel.debriefOutro,
+      ]
+    : [];
+  const level2DialogueBeat =
+    story.secondLevel.dialogue[progression.level2DialogueLine];
+  const level2DebriefBeat = level2DebriefBeats[progression.level2DebriefLine];
+  const level2CorddisBeat =
+    story.secondLevel.corddisOutro[progression.level2CorddisLine];
+  const isLastLevel2CorddisBeat =
+    progression.level2CorddisLine >= story.secondLevel.corddisOutro.length - 1;
+
+  const level3Score = progression.level3Replaying
+    ? calculateQuantBountyDollars(progression.level3Answers).totalDollars
+    : (progression.level3FirstBountyDollars ??
+      calculateQuantBountyDollars(progression.level3Answers).totalDollars);
+  const level3OutroBeats =
+    level3Score >= 750
+      ? story.thirdLevel.outro.highScore
+      : level3Score >= 250
+        ? story.thirdLevel.outro.midScore
+        : story.thirdLevel.outro.lowScore;
+  const level3IntroBeat = story.thirdLevel.intro[progression.level3IntroLine];
+  const level3OutroBeat = level3OutroBeats[progression.level3OutroLine];
+
+  type MonologueState = {
+    source: AppId;
+    chapter: string;
+    speaker: "student" | "hacker" | "system";
+    kind: "thought" | "event";
+    text: string;
+    onNext: () => void;
   };
 
-  useEffect(() => {
-    // #region agent log
-    fetch("http://127.0.0.1:7280/ingest/3a9e3165-3a30-4890-bd5c-a0e00a1c6d57", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Debug-Session-Id": "ed8558",
-      },
-      body: JSON.stringify({
-        sessionId: "ed8558",
-        runId: "post-fix",
-        hypothesisId: "C",
-        location: "Desktop.tsx:monologueState",
-        message: "Monologue controls",
-        data: {
-          inheritanceStatus: progression.inheritanceStatus,
-          levelStatus: progression.levelStatus,
-          dialogueLine: progression.dialogueLine,
-          endingLine: progression.endingLine,
-          monologueSource,
-          monologueSourceIsVisible,
-          monologueText: currentMonologue?.text.slice(0, 80) ?? null,
-          speaker: currentMonologue?.speaker ?? null,
-          kind: currentMonologue?.kind ?? null,
-          hasNextMonologueBeat: showMonologueNext,
-          isLastEndingBeat,
-          hackerOffline: progression.hackerOffline,
-          bankyBankVipInstalled: progression.bankyBankVipInstalled,
-          notificationCount: notifications.length,
-        },
-        timestamp: Date.now(),
-      }),
-    }).catch(() => {});
-    // #endregion
-  }, [
-    currentMonologue,
-    isLastEndingBeat,
-    monologueSource,
-    monologueSourceIsVisible,
-    notifications.length,
-    progression.bankyBankVipInstalled,
-    progression.dialogueLine,
-    progression.endingLine,
-    progression.hackerOffline,
-    progression.inheritanceStatus,
-    progression.levelStatus,
-    showMonologueNext,
-  ]);
+  let activeMonologue: MonologueState | null = null;
+
+  if (progression.inheritanceStatus === "active" && inheritanceBeat) {
+    activeMonologue = {
+      source: "bank",
+      chapter: "Inheritance",
+      speaker: inheritanceBeat.kind === "event" ? "system" : "student",
+      kind: inheritanceBeat.kind,
+      text: inheritanceBeat.text,
+      onNext: session.advanceInheritance,
+    };
+  } else if (
+    progression.levelStatus === "conversation" &&
+    dialogueBeat?.kind === "thought"
+  ) {
+    activeMonologue = {
+      source: "corddis",
+      chapter: "Level 01",
+      speaker: dialogueBeat.speaker,
+      kind: "thought",
+      text: dialogueBeat.text,
+      onNext: session.advanceLevelDialogue,
+    };
+  } else if (
+    progression.levelStatus === "complete" &&
+    endingBeat?.kind === "thought" &&
+    !progression.finalMessageDismissed
+  ) {
+    activeMonologue = {
+      source: "corddis",
+      chapter: "Level 01",
+      speaker: endingBeat.speaker,
+      kind: "thought",
+      text: endingBeat.text,
+      onNext: isLastEndingBeat
+        ? session.dismissFinalMessage
+        : session.advanceEnding,
+    };
+  } else if (
+    progression.level2Status === "conversation" &&
+    level2DialogueBeat?.kind === "thought"
+  ) {
+    activeMonologue = {
+      source: "bank-vip",
+      chapter: "Level 02",
+      speaker: level2DialogueBeat.speaker,
+      kind: "thought",
+      text: level2DialogueBeat.text,
+      onNext: session.advanceLevel2Dialogue,
+    };
+  } else if (
+    progression.level2Status === "debrief" &&
+    level2DebriefBeat?.kind === "thought"
+  ) {
+    activeMonologue = {
+      source: "bank-vip",
+      chapter: "Level 02",
+      speaker: level2DebriefBeat.speaker,
+      kind: "thought",
+      text: level2DebriefBeat.text,
+      onNext: session.advanceLevel2Debrief,
+    };
+  } else if (
+    !progression.isReplaying &&
+    progression.level2Status === "corddis_outro" &&
+    !progression.level2FinalDismissed &&
+    level2CorddisBeat?.kind === "thought"
+  ) {
+    activeMonologue = {
+      source: "corddis",
+      chapter: "Level 02",
+      speaker: level2CorddisBeat.speaker,
+      kind: "thought",
+      text: level2CorddisBeat.text,
+      onNext: isLastLevel2CorddisBeat
+        ? session.dismissLevel2Final
+        : session.advanceLevel2Corddis,
+    };
+  } else if (
+    progression.level3Status === "intro" &&
+    level3IntroBeat?.kind === "thought"
+  ) {
+    activeMonologue = {
+      source: "quanty-quant",
+      chapter: "Level 03",
+      speaker: level3IntroBeat.speaker,
+      kind: "thought",
+      text: level3IntroBeat.text,
+      onNext: session.advanceLevel3Intro,
+    };
+  } else if (
+    progression.level3Status === "outro" &&
+    !progression.level3FinalDismissed &&
+    level3OutroBeat?.kind === "thought"
+  ) {
+    activeMonologue = {
+      source: "quanty-quant",
+      chapter: "Level 03",
+      speaker: level3OutroBeat.speaker,
+      kind: "thought",
+      text: level3OutroBeat.text,
+      onNext: session.advanceLevel3Outro,
+    };
+  }
+
+  const monologueSourceIsVisible =
+    activeMonologue !== null &&
+    visibleWindows.some(
+      (appWindow) => appWindow.id === activeMonologue?.source,
+    );
+
+  const windowHandlers: AppWindowHandlers = {
+    onLaunchApp: session.launch,
+    onStartLevel: session.startLevel,
+    onAdvanceDialogue: session.advanceLevelDialogue,
+    onAdvanceEnding: session.advanceEnding,
+    onDismissFinalMessage: session.dismissFinalMessage,
+    onAnswerLevel: session.answerLevel,
+    onReplayLevel: session.replayLevel,
+    onStartLevel2: session.startLevel2,
+    onAdvanceLevel2Dialogue: session.advanceLevel2Dialogue,
+    onSetVipAllocation: session.setVipAllocation,
+    onSubmitVipPortfolio: session.submitVipPortfolio,
+    onAdvanceLevel2Debrief: session.advanceLevel2Debrief,
+    onAdvanceLevel2Corddis: session.advanceLevel2Corddis,
+    onDismissLevel2Final: session.dismissLevel2Final,
+    onStartLevel3: session.startLevel3,
+    onAdvanceLevel3Intro: session.advanceLevel3Intro,
+    onAnswerLevel3Module1: session.answerLevel3Module1,
+    onNextLevel3Module1: session.nextLevel3Module1,
+    onAnswerLevel3Module2: session.answerLevel3Module2,
+    onNextLevel3Module2: session.nextLevel3Module2,
+    onAnswerLevel3Module3: session.answerLevel3Module3,
+    onNextLevel3Module3: session.nextLevel3Module3,
+    onAdvanceLevel3Outro: session.advanceLevel3Outro,
+  };
 
   if (progression.stage === "boot") {
     return (
@@ -132,12 +218,19 @@ export function Desktop() {
         <div className="boot-terminal" aria-label="Stonkz 101 startup screen">
           <div className="boot-topline">
             <span>OSN&apos;T SYSTEMS</span>
-            <span>PERSONAL COMPUTING · BUILD 01</span>
+            <span>PERSONAL COMPUTING · BUILD 03</span>
           </div>
           <div className="boot-logo">
-            <Image className="boot-brand-image" src={favicon} alt="" priority />
+            <Image
+              className="boot-brand-image"
+              src={favicon}
+              alt=""
+              priority
+            />
             <p className="eyebrow">A MATH-MINDED FINANCIAL ADVENTURE</p>
-            <h1>STONKZ <span>101</span></h1>
+            <h1>
+              STONKZ <span>101</span>
+            </h1>
             <p className="boot-subtitle">A Million-Dollar Education</p>
           </div>
           <div className="boot-actions">
@@ -194,20 +287,18 @@ export function Desktop() {
         </div>
 
         <div className="desktop-icons" aria-label="Desktop applications">
-          {apps.map(({ id, label, icon: Icon, color }) => (
-            <button className="desktop-icon" key={id} onClick={() => session.launch(id)}>
-              <span className={`app-icon ${color}`}><Icon size={22} strokeWidth={1.8} /></span>
+          {installedApps.map(({ id, label, icon: Icon, color }) => (
+            <button
+              className="desktop-icon"
+              key={id}
+              onClick={() => session.launch(id)}
+            >
+              <span className={`app-icon ${color}`}>
+                <Icon size={22} strokeWidth={1.8} />
+              </span>
               <span>{label}</span>
             </button>
           ))}
-          {progression.bankyBankVipInstalled && (
-            <div className="desktop-icon installed-app-icon">
-              <span className="app-icon mint" aria-hidden="true">
-                <BadgeCheck size={22} strokeWidth={1.8} />
-              </span>
-              <span>BankyBankVIP</span>
-            </div>
-          )}
         </div>
 
         {visibleWindows.map((appWindow) => (
@@ -220,29 +311,17 @@ export function Desktop() {
             onMinimize={() => session.minimize(appWindow.id)}
             onClose={() => session.close(appWindow.id)}
             bankTransactionTimes={bankTransactionTimes}
-            levelStatus={progression.levelStatus}
-            dialogueLine={progression.dialogueLine}
-            endingLine={progression.endingLine}
-            levelAnswer={progression.levelAnswer}
-            levelCompleted={progression.levelCompleted}
-            isReplaying={progression.isReplaying}
-            hackerOffline={progression.hackerOffline}
-            finalMessageDismissed={progression.finalMessageDismissed}
-            onStartLevel={session.startLevel}
-            onAdvanceDialogue={session.advanceLevelDialogue}
-            onAdvanceEnding={session.advanceEnding}
-            onDismissFinalMessage={session.dismissFinalMessage}
-            onAnswerLevel={session.answerLevel}
-            onReplayLevel={session.replayLevel}
+            progression={progression}
+            handlers={windowHandlers}
           />
         ))}
 
-        {monologueSourceIsVisible && currentMonologue && (
+        {monologueSourceIsVisible && activeMonologue && (
           <div
             className={`story-bar${
-              currentMonologue.speaker === "hacker"
+              activeMonologue.speaker === "hacker"
                 ? " hacker-thought"
-                : currentMonologue.kind === "event"
+                : activeMonologue.kind === "event"
                   ? " system-event"
                   : ""
             }`}
@@ -250,27 +329,21 @@ export function Desktop() {
             aria-live="polite"
           >
             <div className="story-label">
-              {currentMonologue.speaker === "hacker"
+              {activeMonologue.speaker === "hacker"
                 ? "Hacker's Inner Monologue"
-                : currentMonologue.kind === "event"
+                : activeMonologue.kind === "event"
                   ? "BankyBank"
                   : "Thinking..."}
-              <span>
-                {progression.inheritanceStatus === "active"
-                  ? "Inheritance"
-                  : "Level 01"}
-              </span>
+              <span>{activeMonologue.chapter}</span>
             </div>
-            <p>{currentMonologue.text}</p>
-            {showMonologueNext && (
-              <button
-                className="story-next"
-                onClick={continueMonologue}
-                aria-label="Next"
-              >
-                Next <ChevronRight size={15} />
-              </button>
-            )}
+            <p>{activeMonologue.text}</p>
+            <button
+              className="story-next"
+              onClick={activeMonologue.onNext}
+              aria-label="Next"
+            >
+              Next <ChevronRight size={15} />
+            </button>
           </div>
         )}
 
@@ -282,16 +355,27 @@ export function Desktop() {
         )}
 
         <div className="taskbar">
-          <button className="taskbar-start" onClick={session.toggleNotificationCenter} aria-label="Toggle notification center">
+          <button
+            className="taskbar-start"
+            onClick={session.toggleNotificationCenter}
+            aria-label="Toggle notification center"
+          >
             <Image className="taskbar-logo" src={favicon} alt="" />
           </button>
           <div className="taskbar-divider" />
           <div className="taskbar-apps">
-            {apps.map(({ id, label, icon: Icon, color }) => {
+            {installedApps.map(({ id, label, icon: Icon, color }) => {
               const isOpen = windows.some((item) => item.id === id);
               return (
-                <button className={`taskbar-app ${isOpen ? "is-open" : ""}`} key={id} onClick={() => session.launch(id)} aria-label={`Open ${label}`}>
-                  <span className={`task-icon ${color}`}><Icon size={17} /></span>
+                <button
+                  className={`taskbar-app ${isOpen ? "is-open" : ""}`}
+                  key={id}
+                  onClick={() => session.launch(id)}
+                  aria-label={`Open ${label}`}
+                >
+                  <span className={`task-icon ${color}`}>
+                    <Icon size={17} />
+                  </span>
                   {isOpen && <span className="taskbar-app-name">{label}</span>}
                 </button>
               );
@@ -306,7 +390,10 @@ export function Desktop() {
             <Bell size={17} />
             {notifications.length > 0 && <span className="notification-dot" />}
           </button>
-          <div className="taskbar-time">{clock || "--:--"}<span>{dateLabel || "TODAY"}</span></div>
+          <div className="taskbar-time">
+            {clock || "--:--"}
+            <span>{dateLabel || "TODAY"}</span>
+          </div>
           <button
             className="taskbar-power"
             onClick={session.restartSystem}

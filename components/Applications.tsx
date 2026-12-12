@@ -8,14 +8,22 @@ import {
   type PointerEvent,
 } from "react";
 import { BankyBankApp } from "@/components/apps/BankyBankApp";
+import { BankyBankVipApp } from "@/components/apps/BankyBankVipApp";
 import { CorddisApp } from "@/components/apps/CorddisApp";
+import { QuantyQuantApp } from "@/components/apps/QuantyQuantApp";
 import { TaskManagerApp } from "@/components/apps/TaskManagerApp";
 import { appRegistry } from "@/components/desktop/appRegistry";
 import type {
   AppId,
   BankTransactionTimes,
 } from "@/components/desktop/types";
-import type { LevelStatus } from "@/game/progression";
+import type {
+  KellyChoiceId,
+  QuantBotId,
+  QuantContractId,
+  VipPortfolioAllocations,
+} from "@/game/finance";
+import type { GameProgression, LevelId } from "@/game/progression";
 import type { LevelAnswer } from "@/game/story";
 
 export type { AppId, BankTransactionTimes } from "@/components/desktop/types";
@@ -43,6 +51,32 @@ function constrainWindowPosition(
   };
 }
 
+export type AppWindowHandlers = {
+  onLaunchApp: (id: AppId) => void;
+  onStartLevel: () => void;
+  onAdvanceDialogue: () => void;
+  onAdvanceEnding: () => void;
+  onDismissFinalMessage: () => void;
+  onAnswerLevel: (answer: LevelAnswer) => void;
+  onReplayLevel: (level: LevelId) => void;
+  onStartLevel2: () => void;
+  onAdvanceLevel2Dialogue: () => void;
+  onSetVipAllocation: (allocations: VipPortfolioAllocations) => void;
+  onSubmitVipPortfolio: () => void;
+  onAdvanceLevel2Debrief: () => void;
+  onAdvanceLevel2Corddis: () => void;
+  onDismissLevel2Final: () => void;
+  onStartLevel3: () => void;
+  onAdvanceLevel3Intro: () => void;
+  onAnswerLevel3Module1: (contractId: QuantContractId) => void;
+  onNextLevel3Module1: () => void;
+  onAnswerLevel3Module2: (botId: QuantBotId) => void;
+  onNextLevel3Module2: () => void;
+  onAnswerLevel3Module3: (kellyId: KellyChoiceId) => void;
+  onNextLevel3Module3: () => void;
+  onAdvanceLevel3Outro: () => void;
+};
+
 export function AppWindow({
   id,
   title,
@@ -51,20 +85,8 @@ export function AppWindow({
   onMinimize,
   onClose,
   bankTransactionTimes,
-  levelStatus,
-  dialogueLine,
-  endingLine,
-  levelAnswer,
-  levelCompleted,
-  isReplaying,
-  hackerOffline,
-  finalMessageDismissed,
-  onStartLevel,
-  onAdvanceDialogue,
-  onAdvanceEnding,
-  onDismissFinalMessage,
-  onAnswerLevel,
-  onReplayLevel,
+  progression,
+  handlers,
 }: {
   id: AppId;
   title: string;
@@ -73,20 +95,8 @@ export function AppWindow({
   onMinimize: () => void;
   onClose: () => void;
   bankTransactionTimes: BankTransactionTimes;
-  levelStatus: LevelStatus;
-  dialogueLine: number;
-  endingLine: number;
-  levelAnswer: LevelAnswer | null;
-  levelCompleted: boolean;
-  isReplaying: boolean;
-  hackerOffline: boolean;
-  finalMessageDismissed: boolean;
-  onStartLevel: () => void;
-  onAdvanceDialogue: () => void;
-  onAdvanceEnding: () => void;
-  onDismissFinalMessage: () => void;
-  onAnswerLevel: (answer: LevelAnswer) => void;
-  onReplayLevel: () => void;
+  progression: GameProgression;
+  handlers: AppWindowHandlers;
 }) {
   const windowRef = useRef<HTMLElement | null>(null);
   const activeDrag = useRef<ActiveWindowDrag | null>(null);
@@ -201,33 +211,30 @@ export function AppWindow({
         onPointerUp={finishWindowDrag}
         onPointerCancel={finishWindowDrag}
       >
-        <span><AppGlyph id={id} /> {title}</span>
+        <span>
+          <AppGlyph id={id} /> {title}
+        </span>
         <div className="window-controls">
-          <button onClick={onMinimize} aria-label={`Minimize ${title}`}><Minus size={13} /></button>
-          <button onClick={onClose} aria-label={`Close ${title}`}><X size={13} /></button>
+          <button onClick={onMinimize} aria-label={`Minimize ${title}`}>
+            <Minus size={13} />
+          </button>
+          <button onClick={onClose} aria-label={`Close ${title}`}>
+            <X size={13} />
+          </button>
         </div>
       </header>
       <div className="window-body">
         <AppContent
           id={id}
           bankTransactionTimes={bankTransactionTimes}
-          levelStatus={levelStatus}
-          dialogueLine={dialogueLine}
-          endingLine={endingLine}
-          levelAnswer={levelAnswer}
-          levelCompleted={levelCompleted}
-          isReplaying={isReplaying}
-          hackerOffline={hackerOffline}
-          finalMessageDismissed={finalMessageDismissed}
-          onStartLevel={onStartLevel}
-          onAdvanceDialogue={onAdvanceDialogue}
-          onAdvanceEnding={onAdvanceEnding}
-          onDismissFinalMessage={onDismissFinalMessage}
-          onAnswerLevel={onAnswerLevel}
-          onReplayLevel={onReplayLevel}
+          progression={progression}
+          handlers={handlers}
         />
       </div>
-      <footer className="window-status"><span>OSN&apos;T APPLICATION</span><MoreHorizontal size={15} /></footer>
+      <footer className="window-status">
+        <span>OSN&apos;T APPLICATION</span>
+        <MoreHorizontal size={15} />
+      </footer>
     </section>
   );
 }
@@ -240,63 +247,98 @@ function AppGlyph({ id }: { id: AppId }) {
 function AppContent({
   id,
   bankTransactionTimes,
-  levelStatus,
-  dialogueLine,
-  endingLine,
-  levelAnswer,
-  levelCompleted,
-  isReplaying,
-  hackerOffline,
-  finalMessageDismissed,
-  onStartLevel,
-  onAdvanceDialogue,
-  onAdvanceEnding,
-  onDismissFinalMessage,
-  onAnswerLevel,
-  onReplayLevel,
+  progression,
+  handlers,
 }: {
   id: AppId;
   bankTransactionTimes: BankTransactionTimes;
-  levelStatus: LevelStatus;
-  dialogueLine: number;
-  endingLine: number;
-  levelAnswer: LevelAnswer | null;
-  levelCompleted: boolean;
-  isReplaying: boolean;
-  hackerOffline: boolean;
-  finalMessageDismissed: boolean;
-  onStartLevel: () => void;
-  onAdvanceDialogue: () => void;
-  onAdvanceEnding: () => void;
-  onDismissFinalMessage: () => void;
-  onAnswerLevel: (answer: LevelAnswer) => void;
-  onReplayLevel: () => void;
+  progression: GameProgression;
+  handlers: AppWindowHandlers;
 }) {
   switch (id) {
     case "bank":
-      return <BankyBankApp bankTransactionTimes={bankTransactionTimes} />;
+      return (
+        <BankyBankApp
+          bankTransactionTimes={bankTransactionTimes}
+          quantRewardDollars={progression.level3FirstBountyDollars}
+        />
+      );
     case "corddis":
       return (
         <CorddisApp
-          levelStatus={levelStatus}
-          dialogueLine={dialogueLine}
-          endingLine={endingLine}
-          levelAnswer={levelAnswer}
-          isReplaying={isReplaying}
-          hackerOffline={hackerOffline}
-          finalMessageDismissed={finalMessageDismissed}
-          onStartLevel={onStartLevel}
-          onAdvanceDialogue={onAdvanceDialogue}
-          onAdvanceEnding={onAdvanceEnding}
-          onDismissFinalMessage={onDismissFinalMessage}
-          onAnswerLevel={onAnswerLevel}
+          levelStatus={progression.levelStatus}
+          dialogueLine={progression.dialogueLine}
+          endingLine={progression.endingLine}
+          levelAnswer={progression.levelAnswer}
+          isReplaying={progression.isReplaying}
+          hackerOffline={progression.hackerOffline}
+          finalMessageDismissed={progression.finalMessageDismissed}
+          level2Status={progression.level2Status}
+          level2CorddisLine={progression.level2CorddisLine}
+          level2Replaying={progression.level2Replaying}
+          level2FinalDismissed={progression.level2FinalDismissed}
+          quantyQuantInstalled={progression.quantyQuantInstalled}
+          onStartLevel={handlers.onStartLevel}
+          onAdvanceDialogue={handlers.onAdvanceDialogue}
+          onAdvanceEnding={handlers.onAdvanceEnding}
+          onDismissFinalMessage={handlers.onDismissFinalMessage}
+          onAnswerLevel={handlers.onAnswerLevel}
+          onAdvanceLevel2Corddis={handlers.onAdvanceLevel2Corddis}
+          onDismissLevel2Final={handlers.onDismissLevel2Final}
+          onOpenBankVip={() => handlers.onLaunchApp("bank-vip")}
+          onOpenQuantyQuant={() => handlers.onLaunchApp("quanty-quant")}
+        />
+      );
+    case "bank-vip":
+      return (
+        <BankyBankVipApp
+          level2Status={progression.level2Status}
+          dialogueLine={progression.level2DialogueLine}
+          debriefLine={progression.level2DebriefLine}
+          tier={progression.level2Tier}
+          allocations={progression.level2Allocations}
+          isReplaying={progression.level2Replaying}
+          onStartLevel2={handlers.onStartLevel2}
+          onAdvanceDialogue={handlers.onAdvanceLevel2Dialogue}
+          onSetAllocation={handlers.onSetVipAllocation}
+          onSubmitPortfolio={handlers.onSubmitVipPortfolio}
+          onAdvanceDebrief={handlers.onAdvanceLevel2Debrief}
+          onOpenCorddis={() => handlers.onLaunchApp("corddis")}
+        />
+      );
+    case "quanty-quant":
+      return (
+        <QuantyQuantApp
+          level3Status={progression.level3Status}
+          introLine={progression.level3IntroLine}
+          outroLine={progression.level3OutroLine}
+          answers={progression.level3Answers}
+          feedbackSeen={progression.level3ModuleFeedbackSeen}
+          isReplaying={progression.level3Replaying}
+          firstBountyDollars={progression.level3FirstBountyDollars}
+          finalDismissed={progression.level3FinalDismissed}
+          onStartLevel3={handlers.onStartLevel3}
+          onAdvanceIntro={handlers.onAdvanceLevel3Intro}
+          onAnswerModule1={handlers.onAnswerLevel3Module1}
+          onNextModule1={handlers.onNextLevel3Module1}
+          onAnswerModule2={handlers.onAnswerLevel3Module2}
+          onNextModule2={handlers.onNextLevel3Module2}
+          onAnswerModule3={handlers.onAnswerLevel3Module3}
+          onNextModule3={handlers.onNextLevel3Module3}
+          onAdvanceOutro={handlers.onAdvanceLevel3Outro}
+          onOpenBank={() => handlers.onLaunchApp("bank")}
+          onOpenTaskManager={() => handlers.onLaunchApp("task-manager")}
         />
       );
     case "task-manager":
       return (
         <TaskManagerApp
-          levelCompleted={levelCompleted}
-          onReplayLevel={onReplayLevel}
+          levelCompleted={progression.levelCompleted}
+          level2Completed={progression.level2Completed}
+          level3Completed={progression.level3Completed}
+          level2Unlocked={progression.level2Status !== "locked"}
+          level3Unlocked={progression.level3Status !== "locked"}
+          onReplayLevel={handlers.onReplayLevel}
         />
       );
     default: {

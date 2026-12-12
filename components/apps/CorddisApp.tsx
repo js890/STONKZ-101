@@ -1,8 +1,12 @@
 "use client";
 
-import { ChevronRight, MoreHorizontal } from "lucide-react";
-import { useEffect, useRef } from "react";
-import type { LevelStatus } from "@/game/progression";
+import { ChevronRight, DoorOpen, MoreHorizontal, RefreshCw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  simulateMontyHallBatch,
+  type MontyHallSimulationResult,
+} from "@/game/finance";
+import type { Level2Status, LevelStatus } from "@/game/progression";
 import { story, type LevelAnswer, type LevelDialogueBeat } from "@/game/story";
 
 function ConversationBeat({
@@ -41,6 +45,150 @@ function ConversationBeat({
   );
 }
 
+function MontyHallDoorBoard({
+  stage,
+  levelStatus,
+  levelAnswer,
+  onPickAnswer,
+}: {
+  stage: "none" | "three_doors" | "pick_one" | "open_three";
+  levelStatus: LevelStatus;
+  levelAnswer: LevelAnswer | null;
+  onPickAnswer: (answer: LevelAnswer) => void;
+}) {
+  if (stage === "none" && levelStatus === "conversation") return null;
+
+  const door1Picked = stage === "pick_one" || stage === "open_three" || levelStatus !== "conversation";
+  const door3Opened = stage === "open_three" || levelStatus !== "conversation";
+  const isComplete = levelStatus === "complete";
+  const isChoosing = levelStatus === "active";
+
+  return (
+    <div className="monty-board" aria-label="Monty Hall Doors">
+      <div className="monty-board-head">
+        <span>THREE-DOOR STAGE</span>
+        <small>
+          {isChoosing
+            ? "CLICK DOOR 1 TO STAY OR DOOR 2 TO SWITCH"
+            : isComplete
+              ? levelAnswer === "switch"
+                ? "SWITCH WON · $100 + $100 BONUS"
+                : "STAY LOST · DOOR 2 HELD THE $100"
+              : "IN YOUR HEAD"}
+        </small>
+      </div>
+      <div className="monty-doors">
+        {[1, 2, 3].map((doorNum) => {
+          const isOpen3 = doorNum === 3 && door3Opened;
+          const isFinalReveal1 = isComplete && doorNum === 1;
+          const isFinalReveal2 = isComplete && doorNum === 2;
+          const isInteractive = isChoosing && (doorNum === 1 || doorNum === 2);
+
+          let statusText = "UNOPENED";
+          let toneClass = "";
+          if (isOpen3) {
+            statusText = "OPEN · $0";
+            toneClass = "is-empty";
+          } else if (isFinalReveal2) {
+            statusText =
+              levelAnswer === "switch" ? "YOUR SWITCH · $100!" : "PRIZE · $100";
+            toneClass = "is-prize";
+          } else if (isFinalReveal1) {
+            statusText = levelAnswer === "stay" ? "YOUR STAY · $0" : "EMPTY · $0";
+            toneClass = "is-empty";
+          } else if (doorNum === 1 && door1Picked) {
+            statusText = isChoosing ? "STAY (1/3)" : "YOUR PICK";
+            toneClass = "is-selected";
+          } else if (doorNum === 2 && isChoosing) {
+            statusText = "SWITCH (2/3?)";
+            toneClass = "is-candidate";
+          }
+
+          if (isInteractive) {
+            return (
+              <button
+                key={doorNum}
+                type="button"
+                className={`monty-door is-clickable ${toneClass}`}
+                onClick={() => onPickAnswer(doorNum === 1 ? "stay" : "switch")}
+              >
+                <DoorOpen size={18} />
+                <strong>DOOR {doorNum}</strong>
+                <span>{statusText}</span>
+              </button>
+            );
+          }
+
+          return (
+            <div key={doorNum} className={`monty-door ${toneClass}`}>
+              <DoorOpen size={18} />
+              <strong>DOOR {doorNum}</strong>
+              <span>{statusText}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function MontyHallSimulatorCard() {
+  const [simSeed, setSimSeed] = useState(1);
+  const [result, setResult] = useState<MontyHallSimulationResult | null>(null);
+
+  const runSimulation = () => {
+    const nextSeed = simSeed * 97 + 13;
+    setSimSeed((count) => count + 1);
+    setResult(simulateMontyHallBatch(1_000, nextSeed));
+  };
+
+  return (
+    <div className="monty-sim-card">
+      <div className="monty-sim-top">
+        <div>
+          <strong>TRY 1,000 DOORS YOURSELF</strong>
+          <span>Verify the 1/3 vs 2/3 conditional probability odds</span>
+        </div>
+        <button
+          type="button"
+          className="sim-button"
+          onClick={runSimulation}
+        >
+          <RefreshCw size={13} /> {result ? "RE-RUN 1,000" : "SIMULATE 1,000"}
+        </button>
+      </div>
+      {result && (
+        <div className="monty-sim-bars">
+          <div className="sim-bar-row">
+            <span>STAY</span>
+            <div className="sim-track">
+              <div
+                className="sim-fill is-stay"
+                style={{ width: `${result.stayWinPct}%` }}
+              />
+            </div>
+            <strong>
+              {result.stayWins} ({result.stayWinPct}%)
+            </strong>
+          </div>
+          <div className="sim-bar-row">
+            <span>SWITCH</span>
+            <div className="sim-track">
+              <div
+                className="sim-fill is-switch"
+                style={{ width: `${result.switchWinPct}%` }}
+              />
+            </div>
+            <strong>
+              {result.switchWins} ({result.switchWinPct}%)
+            </strong>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function CorddisApp({
   levelStatus,
   dialogueLine,
@@ -49,11 +197,20 @@ export function CorddisApp({
   isReplaying,
   hackerOffline,
   finalMessageDismissed,
+  level2Status,
+  level2CorddisLine,
+  level2Replaying,
+  level2FinalDismissed,
+  quantyQuantInstalled,
   onStartLevel,
   onAdvanceDialogue,
   onAdvanceEnding,
   onDismissFinalMessage,
   onAnswerLevel,
+  onAdvanceLevel2Corddis,
+  onDismissLevel2Final,
+  onOpenBankVip,
+  onOpenQuantyQuant,
 }: {
   levelStatus: LevelStatus;
   dialogueLine: number;
@@ -62,11 +219,20 @@ export function CorddisApp({
   isReplaying: boolean;
   hackerOffline: boolean;
   finalMessageDismissed: boolean;
+  level2Status: Level2Status;
+  level2CorddisLine: number;
+  level2Replaying: boolean;
+  level2FinalDismissed: boolean;
+  quantyQuantInstalled: boolean;
   onStartLevel: () => void;
   onAdvanceDialogue: () => void;
   onAdvanceEnding: () => void;
   onDismissFinalMessage: () => void;
   onAnswerLevel: (answer: LevelAnswer) => void;
+  onAdvanceLevel2Corddis: () => void;
+  onDismissLevel2Final: () => void;
+  onOpenBankVip: () => void;
+  onOpenQuantyQuant: () => void;
 }) {
   const level = story.firstLevel;
   const continueButtonRef = useRef<HTMLButtonElement>(null);
@@ -76,18 +242,38 @@ export function CorddisApp({
   const currentEndingBeat = ending?.dialogue[endingLine];
   const isLastEndingBeat =
     ending !== null && endingLine >= ending.dialogue.length - 1;
+
+  const isInLevel2Outro =
+    !isReplaying &&
+    (level2Status === "corddis_outro" ||
+      (level2Status === "complete" && !level2Replaying));
+  const level2OutroBeats = story.secondLevel.corddisOutro;
+  const visibleLevel2Line =
+    level2Status === "complete"
+      ? level2OutroBeats.length - 1
+      : level2CorddisLine;
+  const currentLevel2Beat = level2OutroBeats[visibleLevel2Line];
+  const isLastLevel2Beat = visibleLevel2Line >= level2OutroBeats.length - 1;
+  const showLevel2Next =
+    !isReplaying &&
+    level2Status === "corddis_outro" &&
+    !level2FinalDismissed;
+
   const currentThoughtIsVisible =
     (levelStatus === "conversation" &&
       currentDialogueBeat?.kind === "thought") ||
     (levelStatus === "complete" &&
       currentEndingBeat?.kind === "thought" &&
-      !finalMessageDismissed);
+      !finalMessageDismissed) ||
+    (showLevel2Next && currentLevel2Beat?.kind === "thought");
+
   const showEndingNext =
     levelStatus === "complete" &&
     ending !== null &&
     !(isLastEndingBeat && finalMessageDismissed);
   const currentBeatNeedsCorddisNext =
-    levelStatus === "conversation" || showEndingNext;
+    levelStatus === "conversation" || showEndingNext || showLevel2Next;
+
   const continueEnding = () => {
     if (isLastEndingBeat && currentEndingBeat?.kind === "thought") {
       onDismissFinalMessage();
@@ -95,6 +281,15 @@ export function CorddisApp({
     }
     onAdvanceEnding();
   };
+
+  const continueLevel2Outro = () => {
+    if (isLastLevel2Beat) {
+      onDismissLevel2Final();
+      return;
+    }
+    onAdvanceLevel2Corddis();
+  };
+
   const hasHackerBeenNamed = level.dialogue
     .slice(0, dialogueLine + 1)
     .some(
@@ -103,6 +298,15 @@ export function CorddisApp({
         (beat.speaker === "hacker" || beat.revealsHackerName === true),
     );
   const contactName = hasHackerBeenNamed ? "Hacker" : level.contact;
+
+  const doorStage = level.dialogue
+    .slice(0, dialogueLine + 1)
+    .reduce<"none" | "three_doors" | "pick_one" | "open_three">(
+      (acc, beat) => ("doorStage" in beat && beat.doorStage ? beat.doorStage : acc),
+      "none",
+    );
+
+  const showHackerOnline = !hackerOffline || isInLevel2Outro;
 
   useEffect(() => {
     if (levelStatus === "active") {
@@ -114,67 +318,30 @@ export function CorddisApp({
     currentBeatNeedsCorddisNext,
     dialogueLine,
     endingLine,
-    levelStatus,
-  ]);
-
-  useEffect(() => {
-    // #region agent log
-    fetch("http://127.0.0.1:7280/ingest/3a9e3165-3a30-4890-bd5c-a0e00a1c6d57", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Debug-Session-Id": "ed8558",
-      },
-      body: JSON.stringify({
-        sessionId: "ed8558",
-        hypothesisId: "F",
-        location: "CorddisApp.tsx:beatControls",
-        message: "Corddis continue state",
-        data: {
-          levelStatus,
-          dialogueLine,
-          endingLine,
-          dialogueKind: currentDialogueBeat?.kind ?? null,
-          endingKind: currentEndingBeat?.kind ?? null,
-          currentBeatNeedsCorddisNext,
-          currentThoughtIsVisible,
-          isLastEndingBeat,
-          finalMessageDismissed,
-          contactName,
-          hackerOffline,
-        },
-        timestamp: Date.now(),
-      }),
-    }).catch(() => {});
-    // #endregion
-  }, [
-    contactName,
-    currentBeatNeedsCorddisNext,
-    currentDialogueBeat,
-    currentEndingBeat,
-    currentThoughtIsVisible,
-    finalMessageDismissed,
-    isLastEndingBeat,
-    dialogueLine,
-    endingLine,
-    hackerOffline,
+    level2CorddisLine,
+    level2Status,
     levelStatus,
   ]);
 
   return (
     <div className="chat-app">
       <div className="chat-header">
-        <span className="chat-avatar">?</span>
+        <span className="chat-avatar">
+          {hasHackerBeenNamed ? "H" : "?"}
+        </span>
         <span>
           <strong>{contactName}</strong>
-          <small>{hackerOffline ? "offline" : "online"}</small>
+          <small>{showHackerOnline ? "online" : "offline"}</small>
         </span>
         <MoreHorizontal size={18} />
       </div>
       {levelStatus === "locked" ? (
         <div className="level-empty">
           <strong>No new message.</strong>
-          <span>Check BankyBank first. The computer is trying to establish a timeline.</span>
+          <span>
+            Check BankyBank first. The computer is trying to establish a
+            timeline.
+          </span>
         </div>
       ) : levelStatus === "available" ? (
         <div className="level-empty">
@@ -191,30 +358,34 @@ export function CorddisApp({
               REPLAY · Practice run only; BankyBank keeps your first outcome.
             </p>
           )}
-          {level.dialogue
-            .slice(0, dialogueLine + 1)
-            .map((beat, index) => (
-              <ConversationBeat
-                key={`conversation-${index}`}
-                beat={beat}
-                index={index}
-                contact={level.contact}
-              />
-            ))}
+          {level.dialogue.slice(0, dialogueLine + 1).map((beat, index) => (
+            <ConversationBeat
+              key={`conversation-${index}`}
+              beat={beat}
+              index={index}
+              contact={level.contact}
+            />
+          ))}
+          <MontyHallDoorBoard
+            stage={doorStage}
+            levelStatus={levelStatus}
+            levelAnswer={levelAnswer}
+            onPickAnswer={onAnswerLevel}
+          />
           {levelStatus === "conversation" && currentThoughtIsVisible && (
             <div className="chat-event" role="status">
               Inner monologue
             </div>
           )}
           {levelStatus === "conversation" && (
-              <button
-                ref={continueButtonRef}
-                className="level-action"
-                onClick={onAdvanceDialogue}
-              >
-                Next <ChevronRight size={16} />
-              </button>
-            )}
+            <button
+              ref={continueButtonRef}
+              className="level-action"
+              onClick={onAdvanceDialogue}
+            >
+              Next <ChevronRight size={16} />
+            </button>
+          )}
           {levelStatus === "active" && (
             <section
               ref={challengeRef}
@@ -237,16 +408,46 @@ export function CorddisApp({
           )}
           {levelStatus === "complete" && ending && (
             <>
-              {ending.dialogue
-                .slice(0, endingLine + 1)
-                .map((beat, index) => (
-                  <ConversationBeat
-                    key={`ending-${index}`}
-                    beat={beat}
-                    index={index}
-                    contact={level.contact}
-                  />
-                ))}
+              {ending.dialogue.slice(0, endingLine + 1).map((beat, index) => (
+                <ConversationBeat
+                  key={`ending-${index}`}
+                  beat={beat}
+                  index={index}
+                  contact={level.contact}
+                />
+              ))}
+              {finalMessageDismissed && !isInLevel2Outro && (
+                <MontyHallSimulatorCard />
+              )}
+              {finalMessageDismissed &&
+                !isReplaying &&
+                level2Status === "available" && (
+                  <div className="chat-handoff-card">
+                    <span>NEXT APPLICATION UNLOCKED</span>
+                    <strong>BankyBankVIP is installed on your desktop.</strong>
+                    <button
+                      type="button"
+                      className="level-action"
+                      onClick={onOpenBankVip}
+                    >
+                      OPEN BANKYBANKVIP <ChevronRight size={16} />
+                    </button>
+                  </div>
+                )}
+              {isInLevel2Outro && (
+                <>
+                  {level2OutroBeats
+                    .slice(0, visibleLevel2Line + 1)
+                    .map((beat, index) => (
+                      <ConversationBeat
+                        key={`l2-outro-${index}`}
+                        beat={beat}
+                        index={index}
+                        contact="Hacker"
+                      />
+                    ))}
+                </>
+              )}
               {currentThoughtIsVisible && (
                 <div className="chat-event" role="status">
                   Inner monologue
@@ -261,6 +462,32 @@ export function CorddisApp({
                   Next <ChevronRight size={16} />
                 </button>
               )}
+              {showLevel2Next && (
+                <button
+                  ref={continueButtonRef}
+                  className="level-action"
+                  onClick={continueLevel2Outro}
+                >
+                  Next <ChevronRight size={16} />
+                </button>
+              )}
+              {!isReplaying &&
+                quantyQuantInstalled &&
+                level2Status === "complete" && (
+                  <div className="chat-handoff-card">
+                    <span>QUANTYQUANT INVITE ACTIVE</span>
+                    <strong>
+                      Access granted to QuantyQuant Alpha Terminal.
+                    </strong>
+                    <button
+                      type="button"
+                      className="level-action"
+                      onClick={onOpenQuantyQuant}
+                    >
+                      LAUNCH QUANTYQUANT <ChevronRight size={16} />
+                    </button>
+                  </div>
+                )}
             </>
           )}
         </div>

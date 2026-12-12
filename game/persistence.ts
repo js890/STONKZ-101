@@ -1,4 +1,8 @@
-import type { GameProgression } from "@/game/progression";
+import { INITIAL_VIP_ALLOCATIONS } from "@/game/finance";
+import {
+  initialGameProgression,
+  type GameProgression,
+} from "@/game/progression";
 import { story, type LevelAnswer } from "@/game/story";
 import type {
   BankTransactionTimes,
@@ -7,20 +11,42 @@ import type {
 } from "@/components/desktop/types";
 
 const SAVE_KEY = "stonkz-101-progress";
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
-type LegacyProgression = Omit<
+type V1Progression = Pick<
   GameProgression,
-  "hackerOffline" | "finalMessageDismissed"
+  | "stage"
+  | "inheritanceStatus"
+  | "inheritanceLine"
+  | "levelStatus"
+  | "dialogueLine"
+  | "endingLine"
+  | "levelAnswer"
+  | "firstLevelAnswer"
+  | "levelCompleted"
+  | "isReplaying"
+  | "bankyBankVipInstalled"
 >;
 
-type LegacySavedGame = {
+type V2Progression = V1Progression &
+  Pick<GameProgression, "hackerOffline" | "finalMessageDismissed">;
+
+type V1SavedGame = {
   version: 1;
-  progression: LegacyProgression;
+  progression: V1Progression;
   windows: WindowState[];
   notifications: DesktopNotification[];
   notificationOpen: boolean;
-  bankTransactionTimes: BankTransactionTimes;
+  bankTransactionTimes: Omit<BankTransactionTimes, "quantReward">;
+};
+
+type V2SavedGame = {
+  version: 2;
+  progression: V2Progression;
+  windows: WindowState[];
+  notifications: DesktopNotification[];
+  notificationOpen: boolean;
+  bankTransactionTimes: Omit<BankTransactionTimes, "quantReward">;
 };
 
 export type SavedGame = {
@@ -44,7 +70,7 @@ function isLevelAnswer(value: unknown): value is LevelAnswer {
   return value === "stay" || value === "switch";
 }
 
-function isGameProgression(value: unknown): value is GameProgression {
+function isV1Progression(value: unknown): value is V1Progression {
   if (!isRecord(value)) return false;
 
   const validLevelStatus = [
@@ -54,11 +80,9 @@ function isGameProgression(value: unknown): value is GameProgression {
     "active",
     "complete",
   ].includes(String(value.levelStatus));
-  const validInheritanceStatus = [
-    "pending",
-    "active",
-    "complete",
-  ].includes(String(value.inheritanceStatus));
+  const validInheritanceStatus = ["pending", "active", "complete"].includes(
+    String(value.inheritanceStatus),
+  );
 
   return (
     value.stage === "desktop" &&
@@ -69,63 +93,81 @@ function isGameProgression(value: unknown): value is GameProgression {
     isNonNegativeInteger(value.dialogueLine) &&
     value.dialogueLine < story.firstLevel.dialogue.length &&
     isNonNegativeInteger(value.endingLine) &&
-    value.endingLine <
-      Math.max(
-        story.firstLevel.endings.stay.dialogue.length,
-        story.firstLevel.endings.switch.dialogue.length,
-      ) &&
     (value.levelAnswer === null || isLevelAnswer(value.levelAnswer)) &&
     (value.firstLevelAnswer === null ||
       isLevelAnswer(value.firstLevelAnswer)) &&
     typeof value.levelCompleted === "boolean" &&
     typeof value.isReplaying === "boolean" &&
     typeof value.bankyBankVipInstalled === "boolean" &&
-    typeof value.hackerOffline === "boolean" &&
-    typeof value.finalMessageDismissed === "boolean" &&
     (value.levelStatus !== "complete" ||
       (value.levelAnswer !== null && value.levelCompleted)) &&
     (value.levelStatus === "complete" || value.levelAnswer === null)
   );
 }
 
-function isLegacyProgression(value: unknown): value is LegacyProgression {
-  if (!isRecord(value)) return false;
+function isV2Progression(value: unknown): value is V2Progression {
+  return (
+    isV1Progression(value) &&
+    typeof (value as Record<string, unknown>).hackerOffline === "boolean" &&
+    typeof (value as Record<string, unknown>).finalMessageDismissed ===
+      "boolean"
+  );
+}
 
-  const validLevelStatus = [
+function isGameProgression(value: unknown): value is GameProgression {
+  if (!isV2Progression(value)) return false;
+  const v = value as Record<string, unknown>;
+  const validLevel2 = [
     "locked",
     "available",
     "conversation",
-    "active",
+    "shopping",
+    "debrief",
+    "corddis_outro",
     "complete",
-  ].includes(String(value.levelStatus));
-  const validInheritanceStatus = [
-    "pending",
-    "active",
+  ].includes(String(v.level2Status));
+  const validLevel3 = [
+    "locked",
+    "available",
+    "intro",
+    "module1",
+    "module2",
+    "module3",
+    "outro",
     "complete",
-  ].includes(String(value.inheritanceStatus));
+  ].includes(String(v.level3Status));
 
   return (
-    value.stage === "desktop" &&
-    validInheritanceStatus &&
-    isNonNegativeInteger(value.inheritanceLine) &&
-    value.inheritanceLine < story.inheritance.length &&
-    validLevelStatus &&
-    isNonNegativeInteger(value.dialogueLine) &&
-    isNonNegativeInteger(value.endingLine) &&
-    (value.levelAnswer === null || isLevelAnswer(value.levelAnswer)) &&
-    (value.firstLevelAnswer === null ||
-      isLevelAnswer(value.firstLevelAnswer)) &&
-    typeof value.levelCompleted === "boolean" &&
-    typeof value.isReplaying === "boolean" &&
-    typeof value.bankyBankVipInstalled === "boolean" &&
-    (value.levelStatus !== "complete" ||
-      (value.levelAnswer !== null && value.levelCompleted)) &&
-    (value.levelStatus === "complete" || value.levelAnswer === null)
+    typeof v.quantyQuantInstalled === "boolean" &&
+    validLevel2 &&
+    isNonNegativeInteger(v.level2DialogueLine) &&
+    isNonNegativeInteger(v.level2DebriefLine) &&
+    isNonNegativeInteger(v.level2CorddisLine) &&
+    isRecord(v.level2Allocations) &&
+    typeof v.level2Completed === "boolean" &&
+    typeof v.level2Replaying === "boolean" &&
+    typeof v.level2FinalDismissed === "boolean" &&
+    validLevel3 &&
+    isNonNegativeInteger(v.level3IntroLine) &&
+    isNonNegativeInteger(v.level3OutroLine) &&
+    isRecord(v.level3Answers) &&
+    typeof v.level3ModuleFeedbackSeen === "boolean" &&
+    typeof v.level3Completed === "boolean" &&
+    typeof v.level3Replaying === "boolean" &&
+    (v.level3FirstBountyDollars === null ||
+      typeof v.level3FirstBountyDollars === "number") &&
+    typeof v.level3FinalDismissed === "boolean"
   );
 }
 
 function isAppId(value: unknown): value is WindowState["id"] {
-  return value === "bank" || value === "corddis" || value === "task-manager";
+  return (
+    value === "bank" ||
+    value === "corddis" ||
+    value === "task-manager" ||
+    value === "bank-vip" ||
+    value === "quanty-quant"
+  );
 }
 
 function isWindowState(value: unknown): value is WindowState {
@@ -149,12 +191,21 @@ function isNotification(value: unknown): value is DesktopNotification {
   );
 }
 
-function isBankTransactionTimes(value: unknown): value is BankTransactionTimes {
+function isLegacyBankTransactionTimes(
+  value: unknown,
+): value is Omit<BankTransactionTimes, "quantReward"> {
   return (
     isRecord(value) &&
     typeof value.inheritance === "string" &&
     typeof value.theft === "string" &&
     typeof value.reward === "string"
+  );
+}
+
+function isBankTransactionTimes(value: unknown): value is BankTransactionTimes {
+  return (
+    isLegacyBankTransactionTimes(value) &&
+    typeof (value as Record<string, unknown>).quantReward === "string"
   );
 }
 
@@ -172,45 +223,77 @@ function isSavedGame(value: unknown): value is SavedGame {
   );
 }
 
-function isLegacySavedGame(value: unknown): value is LegacySavedGame {
+function isV2SavedGame(value: unknown): value is V2SavedGame {
   return (
     isRecord(value) &&
-    value.version === 1 &&
-    isLegacyProgression(value.progression) &&
+    value.version === 2 &&
+    isV2Progression(value.progression) &&
     Array.isArray(value.windows) &&
     value.windows.every(isWindowState) &&
     Array.isArray(value.notifications) &&
     value.notifications.every(isNotification) &&
     typeof value.notificationOpen === "boolean" &&
-    isBankTransactionTimes(value.bankTransactionTimes)
+    isLegacyBankTransactionTimes(value.bankTransactionTimes)
   );
 }
 
-function migrateLegacySave(legacy: LegacySavedGame): SavedGame {
-  const wasInLevelConversation =
-    legacy.progression.levelStatus === "conversation" ||
-    legacy.progression.levelStatus === "active";
-  const progression: GameProgression = {
-    ...legacy.progression,
-    levelStatus:
-      legacy.progression.levelStatus === "active"
-        ? "conversation"
-        : legacy.progression.levelStatus,
-    dialogueLine: wasInLevelConversation
-      ? 0
-      : legacy.progression.levelStatus === "complete"
-        ? story.firstLevel.dialogue.length - 1
-        : legacy.progression.dialogueLine,
-    endingLine: 0,
-    hackerOffline: false,
-    finalMessageDismissed: false,
-  };
+function isV1SavedGame(value: unknown): value is V1SavedGame {
+  return (
+    isRecord(value) &&
+    value.version === 1 &&
+    isV1Progression(value.progression) &&
+    Array.isArray(value.windows) &&
+    value.windows.every(isWindowState) &&
+    Array.isArray(value.notifications) &&
+    value.notifications.every(isNotification) &&
+    typeof value.notificationOpen === "boolean" &&
+    isLegacyBankTransactionTimes(value.bankTransactionTimes)
+  );
+}
 
+function migrateV2Save(v2: V2SavedGame): SavedGame {
+  const vipUnlocked =
+    v2.progression.bankyBankVipInstalled || v2.progression.levelCompleted;
   return {
-    ...legacy,
+    ...v2,
     version: SAVE_VERSION,
-    progression,
+    bankTransactionTimes: {
+      ...v2.bankTransactionTimes,
+      quantReward: "",
+    },
+    progression: {
+      ...initialGameProgression,
+      ...v2.progression,
+      level2Status: vipUnlocked ? "available" : "locked",
+      level2Allocations: { ...INITIAL_VIP_ALLOCATIONS },
+    },
   };
+}
+
+function migrateV1Save(v1: V1SavedGame): SavedGame {
+  const wasInLevelConversation =
+    v1.progression.levelStatus === "conversation" ||
+    v1.progression.levelStatus === "active";
+  const v2: V2SavedGame = {
+    ...v1,
+    version: 2,
+    progression: {
+      ...v1.progression,
+      levelStatus:
+        v1.progression.levelStatus === "active"
+          ? "conversation"
+          : v1.progression.levelStatus,
+      dialogueLine: wasInLevelConversation
+        ? 0
+        : v1.progression.levelStatus === "complete"
+          ? story.firstLevel.dialogue.length - 1
+          : v1.progression.dialogueLine,
+      endingLine: 0,
+      hackerOffline: false,
+      finalMessageDismissed: false,
+    },
+  };
+  return migrateV2Save(v2);
 }
 
 export function loadSavedGame(): SavedGame | null {
@@ -225,8 +308,12 @@ export function loadSavedGame(): SavedGame | null {
     throw new Error(`Saved progress is not valid JSON.${detail}`);
   }
 
-  if (isLegacySavedGame(parsed)) {
-    return migrateLegacySave(parsed);
+  if (isV1SavedGame(parsed)) {
+    return migrateV1Save(parsed);
+  }
+
+  if (isV2SavedGame(parsed)) {
+    return migrateV2Save(parsed);
   }
 
   if (!isSavedGame(parsed)) {

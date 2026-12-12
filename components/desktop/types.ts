@@ -1,4 +1,9 @@
-export type AppId = "bank" | "corddis" | "task-manager";
+export type AppId =
+  | "bank"
+  | "corddis"
+  | "task-manager"
+  | "bank-vip"
+  | "quanty-quant";
 
 export type WindowState = {
   id: AppId;
@@ -18,4 +23,5 @@ export type BankTransactionTimes = {
   inheritance: string;
   theft: string;
   reward: string;
+  quantReward: string;
 };
